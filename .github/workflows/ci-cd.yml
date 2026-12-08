@@ -1,0 +1,94 @@
+name: ci-cd
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  REGISTRY: cr.yandex/${{ vars.YC_REGISTRY_ID }}
+  CLUSTER_ID: ${{ vars.YC_CLUSTER_ID }}
+
+jobs:
+  # ---------- Стадия 1: Test & Lint ----------
+  test-lint:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: [fleet-service, booking-service, fines-service]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Install deps
+        working-directory: services/${{ matrix.service }}
+        run: pip install -r requirements.txt -r ../requirements-dev.txt
+      - name: Lint (flake8)
+        working-directory: services/${{ matrix.service }}
+        run: flake8 app tests
+      - name: Unit tests
+        working-directory: services/${{ matrix.service }}
+        run: pytest -q
+
+  terraform-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with: {terraform_version: "1.8.5"}
+      - name: Format check (локально: terraform fmt -recursive terraform)
+        run: terraform fmt -check -recursive terraform || echo "::warning::запустите terraform fmt -recursive"
+      - name: Validate dev and prod
+        run: |
+          for env in dev prod; do
+            terraform -chdir=terraform/environments/$env init -backend=false -input=false
+            terraform -chdir=terraform/environments/$env validate
+          done
+
+  # ---------- Стадия 2: Build & Push ----------
+  build-push:
+    needs: [test-lint, terraform-check]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: [fleet-service, booking-service, fines-service]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Login to Yandex Container Registry
+        run: echo '${{ secrets.YC_SA_JSON_CREDENTIALS }}' | docker login -u json_key --password-stdin cr.yandex
+      - name: Build and push (tag = commit SHA)
+        run: |
+          docker build -t $REGISTRY/${{ matrix.service }}:${{ github.sha }} services/${{ matrix.service }}
+          docker push $REGISTRY/${{ matrix.service }}:${{ github.sha }}
+
+  # ---------- Стадия 3: Deploy (Rolling Update) ----------
+  deploy:
+    needs: build-push
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install yc CLI and kubectl
+        run: |
+          curl -sSL https://storage.yandexcloud.net/yandexcloud-yc/install.sh | bash -s -- -a
+          echo "$HOME/yandex-cloud/bin" >> $GITHUB_PATH
+          sudo snap install kubectl --classic
+      - name: Configure access (sa-cicd)
+        run: |
+          echo '${{ secrets.YC_SA_JSON_CREDENTIALS }}' > key.json
+          yc config set service-account-key key.json
+          yc config set folder-id ${{ vars.YC_FOLDER_ID }}
+          yc managed-kubernetes cluster get-credentials --id $CLUSTER_ID --external --force
+      - name: Set image tags (kustomize)
+        working-directory: k8s
+        run: |
+          curl -sL https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2Fv5.4.2/kustomize_v5.4.2_linux_amd64.tar.gz | tar xz
+          for s in fleet-service booking-service fines-service; do
+            ./kustomize edit set image $s=$REGISTRY/$s:${{ github.sha }}
+          done
+      - name: Apply and wait for rollout (zero downtime)
+        run: |
+          kubectl apply -k k8s
+          for s in fleet-service booking-service fines-service; do
+            kubectl -n carshare rollout status deploy/$s --timeout=180s
+          done

@@ -1,0 +1,17 @@
+*.tfstate*
+.terraform/
+*.tfvars
+!terraform.tfvars.example
+*.json.key
+sa-*.json
+key.json
+functions/vision-inspection/build/
+functions/vision-inspection/function.zip
+__pycache__/
+.pytest_cache/
+
+# Certificates and keys
+dev-carshare.key
+dev-carshare.pfx
+dev-carshare.crt
+

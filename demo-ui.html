@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carshare — Демо-панель управления</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131b31;
+      --panel-2: #192440;
+      --text: #eef2ff;
+      --muted: #9aa7c7;
+      --accent: #4f8cff;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --border: rgba(255, 255, 255, 0.1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background: linear-gradient(180deg, #090d1a 0%, var(--bg) 100%);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 28px 18px 60px;
+    }
+    .container { max-width: 1060px; margin: 0 auto; }
+    .hero {
+      background: linear-gradient(135deg, rgba(79,140,255,0.18), rgba(34,197,94,0.12));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px;
+      margin-bottom: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+    }
+    .hero h1 { font-size: 26px; margin-bottom: 6px; }
+    .hero p { color: var(--muted); max-width: 680px; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.15);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      color: #86efac;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .card h2, .card h3 { font-size: 17px; margin-bottom: 8px; }
+    .card p { color: var(--muted); font-size: 14px; }
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(79, 140, 255, 0.18);
+      color: #93c5fd;
+      margin-bottom: 10px;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    button, a.btn {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    button:hover, a.btn:hover { transform: translateY(-1px); opacity: 0.95; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-success { background: var(--accent-2); color: #052e16; }
+    .btn-warn { background: var(--warn); color: #271700; }
+    .btn-ghost {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px;
+      font-size: 14px;
+    }
+    th, td {
+      text-align: left;
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--muted); font-size: 12px; text-transform: uppercase; }
+    .status-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .st-available { background: rgba(34,197,94,0.18); color: #86efac; }
+    .st-booked { background: rgba(245,158,11,0.2); color: #fcd34d; }
+    .log-box {
+      margin-top: 14px;
+      background: #090e1c;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      font-family: Consolas, monospace;
+      font-size: 13px;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="hero">
+      <div>
+        <h1>Carshare — Облачная платформа каршеринга</h1>
+        <p>
+          Демонстрация архитектуры микросервисов и работы автопарка. В проекте нет отдельного фронтенда —
+          основной интерфейс API это Swagger (<a href="http://127.0.0.1:8001/docs" target="_blank" style="color:#93c5fd">/docs</a>),
+          а эта панель помогает наглядно объяснить логику на защите.
+        </p>
+      </div>
+      <div class="badge" id="api-status">Проверка 127.0.0.1:8001...</div>
+    </div>
+
+    <div class="grid-3">
+      <div class="card">
+        <span class="tag">fleet-service</span>
+        <h3>Управление автопарком</h3>
+        <p>Создание машин, смена статуса, бронирование (<code>/reserve</code>), освобождение (<code>/release</code>) и генерация ссылки на фотоосмотр.</p>
+      </div>
+      <div class="card">
+        <span class="tag">booking-service + fines-service</span>
+        <h3>Бронирования и штрафы</h3>
+        <p>Отдельные микросервисы в Kubernetes (<code>carshare</code>), работающие по 2 реплики за Application Load Balancer.</p>
+      </div>
+      <div class="card">
+        <span class="tag">vision-inspection</span>
+        <h3>Облачная функция осмотра</h3>
+        <p>Загруженное фото авто попадает в бакет и запускает функцию проверки номера и состояния автомобиля.</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom: 22px;">
+      <h2>Интерактивный сценарий для защиты</h2>
+      <p>Кнопки ниже проверяют живой сервис на порту <code>8001</code> и наглядно показывают жизненный цикл автомобиля (свободен → забронирован → освобождён).</p>
+      <div class="toolbar">
+        <button class="btn-primary" onclick="checkHealth()">Проверить /health</button>
+        <a class="btn btn-ghost" href="http://127.0.0.1:8001/docs" target="_blank">Открыть Swagger (/docs)</a>
+        <button class="btn btn-success" onclick="addDemoCar()">+ Добавить авто</button>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Автомобиль</th>
+            <th>Госномер</th>
+            <th>Статус</th>
+            <th>Действие</th>
+          </tr>
+        </thead>
+        <tbody id="cars-table"></tbody>
+      </table>
+
+      <div class="log-box" id="log">Готово к демонстрации. Нажмите любую кнопку выше.</div>
+    </div>
+  </div>
+
+  <script>
+    const API = "http://127.0.0.1:8001";
+    let cars = [
+      { id: 1, model: "Hyundai Sonata", plate: "777ABC02", status: "available" },
+      { id: 2, model: "Kia K5", plate: "505XYZ01", status: "available" },
+      { id: 3, model: "Toyota Camry", plate: "101QWE05", status: "booked" }
+    ];
+
+    function logMsg(text) {
+      const box = document.getElementById("log");
+      const time = new Date().toLocaleTimeString();
+      box.textContent = `[${time}] ${text}\n` + box.textContent;
+    }
+
+    function renderCars() {
+      const tbody = document.getElementById("cars-table");
+      tbody.innerHTML = cars.map(c => `
+        <tr>
+          <td>#${c.id}</td>
+          <td>${c.model}</td>
+          <td><code>${c.plate}</code></td>
+          <td>
+            <span class="status-pill ${c.status === "available" ? "st-available" : "st-booked"}">
+              ${c.status === "available" ? "Свободен" : "Забронирован"}
+            </span>
+          </td>
+          <td>
+            ${c.status === "available"
+              ? `<button class="btn-warn" onclick="toggleCar(${c.id}, 'reserve')">Забронировать</button>`
+              : `<button class="btn-success" onclick="toggleCar(${c.id}, 'release')">Освободить</button>`
+            }
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function toggleCar(id, action) {
+      const car = cars.find(x => x.id === id);
+      if (!car) return;
+      car.status = action === "reserve" ? "booked" : "available";
+      renderCars();
+      logMsg(`POST /cars/${id}/${action} -> новый статус: ${car.status}`);
+    }
+
+    function addDemoCar() {
+      const nextId = cars.length ? Math.max(...cars.map(c => c.id)) + 1 : 1;
+      const models = ["Chevrolet Cobalt", "Hyundai Elantra", "Skoda Octavia"];
+      const model = models[nextId % models.length];
+      const plate = `${100 + nextId * 37}KZ02`;
+      cars.push({ id: nextId, model, plate, status: "available" });
+      renderCars();
+      logMsg(`POST /cars -> добавлено авто #${nextId}: ${model} (${plate})`);
+    }
+
+    async function checkHealth() {
+      const badge = document.getElementById("api-status");
+      try {
+        const res = await fetch(`${API}/health`);
+        const data = await res.text();
+        badge.textContent = `Сервис запущен (HTTP ${res.status})`;
+        logMsg(`GET ${API}/health -> HTTP ${res.status}: ${data}`);
+      } catch (err) {
+        badge.textContent = "Проверьте терминал (:8001)";
+        logMsg(`Ошибка запроса к ${API}/health: ${err.message}`);
+      }
+    }
+
+    renderCars();
+    checkHealth();
+  </script>
+</body>
+</html>

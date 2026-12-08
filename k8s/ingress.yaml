@@ -1,0 +1,21 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: carshare
+  namespace: carshare
+  annotations:
+    ingress.alb.yc.io/subnets: "e9b02n1or395okd4953g,e2lljha0a20k8lfq605r"          # Р·Р°РјРµРЅСЏРµС‚СЃСЏ scripts/render-ingress.sh
+    ingress.alb.yc.io/security-groups: "enpnuj890pdk6f0hck57"
+    ingress.alb.yc.io/external-ipv4-address: "89.169.149.254"
+    ingress.alb.yc.io/group-name: carshare
+spec:
+  tls:
+    - hosts: ["dev.carshare-test.ru"]
+      secretName: yc-certmgr-cert-id-fpq344s528m35feri0o6               # СЃРµСЂС‚РёС„РёРєР°С‚ РёР· Certificate Manager
+  rules:
+    - host: "dev.carshare-test.ru"
+      http:
+        paths:
+          - {path: /cars, pathType: Prefix, backend: {service: {name: fleet-service, port: {number: 8000}}}}
+          - {path: /bookings, pathType: Prefix, backend: {service: {name: booking-service, port: {number: 8000}}}}
+          - {path: /fines, pathType: Prefix, backend: {service: {name: fines-service, port: {number: 8000}}}}

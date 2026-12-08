@@ -1,0 +1,5 @@
+cloud_id      = "b1g..."
+folder_id     = "b1g..."
+bucket_suffix = "team9-abc123"
+domain        = "carshare.example.kz"
+dns_zone_id   = "dns..."

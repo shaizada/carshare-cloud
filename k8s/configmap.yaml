@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: carshare-config
+  namespace: carshare
+data:
+  DB_PORT: "6432"
+  DB_NAME: "carshare"
+  DB_USER: "carshare"
+  DB_SSLMODE: "require"
+  FLEET_URL: "http://fleet-service:8000"
+  BOOKING_URL: "http://booking-service:8000"
+# DB_HOST и RAW_BUCKET подставляет scripts/create-k8s-secret.sh (значения из Terraform outputs).

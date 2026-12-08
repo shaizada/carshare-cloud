@@ -1,0 +1,12 @@
+output "db_host" { value = module.db.rw_host }
+output "db_cluster_id" { value = module.db.cluster_id }
+output "raw_bucket" { value = module.storage.raw_bucket }
+output "processed_bucket" { value = module.storage.processed_bucket }
+output "lockbox_secret_id" { value = module.secrets.secret_id }
+output "registry_id" { value = module.registry.registry_id }
+output "cluster_id" { value = module.k8s.cluster_id }
+output "alb_ip" { value = module.vpc.alb_ip }
+output "alb_sg_id" { value = module.vpc.sg_alb }
+output "public_subnet_ids_csv" { value = join(",", values(module.vpc.public_subnet_ids)) }
+output "domain" { value = var.domain }
+output "certificate_id" { value = module.cert.certificate_id }
