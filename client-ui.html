@@ -15,24 +15,48 @@
       --accent: #38bdf8;
       --accent-2: #22c55e;
       --warn: #f59e0b;
+      --danger: #ef4444;
     }
     * { box-sizing: border-box; }
     body {
-      margin: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
       background: linear-gradient(160deg, #0f172a 0%, #1e1b4b 100%);
-      color: var(--text); line-height: 1.5; min-height: 100vh;
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
     }
-    .wrap { max-width: 1100px; margin: 0 auto; padding: 28px 20px 56px; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 56px; }
     .top {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;
-      background: rgba(17, 24, 39, 0.9); border: 1px solid var(--border); border-radius: 16px;
-      padding: 20px 24px; margin-bottom: 22px;
+      background: rgba(17, 24, 39, 0.92); border: 1px solid var(--border); border-radius: 16px;
+      padding: 20px 24px; margin-bottom: 18px;
     }
     h1 { margin: 0 0 6px; font-size: 24px; }
     .subtitle { margin: 0; color: var(--muted); font-size: 14px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; margin-bottom: 22px; }
+    .profile-chip {
+      background: #0b1120; border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 14px; font-size: 13px; color: #cbd5e1;
+    }
+    .tabs {
+      display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap;
+    }
+    .tab-btn {
+      border: 1px solid var(--border); background: rgba(17, 24, 39, 0.85); color: var(--muted);
+      padding: 10px 18px; border-radius: 12px; font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #0284c7; border-color: #38bdf8; color: var(--text);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .grid-2 {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px; margin-bottom: 22px;
+    }
     .section {
-      background: rgba(17, 24, 39, 0.92); border: 1px solid var(--border); border-radius: 16px; padding: 20px 22px;
+      background: rgba(17, 24, 39, 0.92); border: 1px solid var(--border); border-radius: 16px;
+      padding: 20px 22px; margin-bottom: 20px;
     }
     .section h2 { margin: 0 0 12px; font-size: 18px; }
     .field { margin-bottom: 13px; }
@@ -45,15 +69,23 @@
       border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
       padding: 10px 15px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer;
     }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
     button.primary { background: #0284c7; border-color: #38bdf8; }
     button.success { background: #15803d; border-color: #4ade80; }
-    .profile-box {
-      background: #0b1120; border: 1px solid #1e293b; border-radius: 12px; padding: 12px 14px;
-      font-size: 13.5px; color: #cbd5e1;
+    button.danger-btn { background: #7f1d1d; border-color: #f87171; }
+    .locked-banner {
+      background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a; border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; font-size: 13.5px;
     }
     .price-box {
       background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.35);
       border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; font-size: 15px; font-weight: 600;
+    }
+    .card-list { display: grid; gap: 10px; margin-top: 12px; }
+    .pay-card {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      background: #0b1120; border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px;
+      font-size: 13.5px;
     }
     table { width: 100%; border-collapse: collapse; font-size: 14px; }
     th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid #1f2937; vertical-align: middle; }
@@ -70,76 +102,121 @@
   <div class="wrap">
     <div class="top">
       <div>
-        <h1>Carshare — Клиентский портал бронирования</h1>
-        <p class="subtitle">Зарегистрируйтесь и отправьте запрос на аренду свободного автомобиля</p>
+        <h1>Carshare — Клиентский портал</h1>
+        <p class="subtitle">Сначала пройдите регистрацию, затем бронируйте авто и управляйте профилем</p>
       </div>
-      <div class="profile-box" id="header-client">Клиент не зарегистрирован</div>
+      <div class="profile-chip" id="header-client">Статус: не зарегистрирован</div>
     </div>
 
-    <div class="grid-2">
+    <div class="tabs">
+      <button id="tab-btn-main" class="tab-btn active" onclick="switchTab('main')">Главный (Бронирование)</button>
+      <button id="tab-btn-profile" class="tab-btn" onclick="switchTab('profile')">Профиль (Карты и история)</button>
+    </div>
+
+    <!-- ВКЛАДКА 1: ГЛАВНЫЙ -->
+    <div id="tab-main" class="tab-panel active">
+      <div class="grid-2">
+        <div class="section">
+          <h2>1. Регистрация клиента</h2>
+          <form id="reg-form" onsubmit="registerClient(event)">
+            <div class="field">
+              <label for="reg-name">Ваше имя *</label>
+              <input id="reg-name" type="text" required placeholder="Например: Шайзада Бақтияр" />
+            </div>
+            <div class="field">
+              <label for="reg-phone">Телефон / ID *</label>
+              <input id="reg-phone" type="text" required placeholder="Например: 870587409591" />
+            </div>
+            <button type="submit" class="primary">Зарегистрироваться / Сохранить</button>
+            <div id="reg-msg" class="msg"></div>
+          </form>
+        </div>
+
+        <div class="section">
+          <h2>2. Бронирование автомобиля</h2>
+          <div id="booking-lock" class="locked-banner">
+            Чтобы забронировать автомобиль, сначала пройдите регистрацию слева (укажите имя и телефон/ID).
+          </div>
+          <form id="booking-form" onsubmit="sendBookingRequest(event)">
+            <div class="field">
+              <label for="book-car">Выберите свободный автомобиль *</label>
+              <select id="book-car" required onchange="updatePrice()"></select>
+            </div>
+            <div class="field">
+              <label for="book-hours">Количество часов *</label>
+              <input id="book-hours" type="number" min="1" max="72" value="3" required oninput="updatePrice()" />
+            </div>
+            <div class="field">
+              <label for="book-pay">Способ оплаты</label>
+              <select id="book-pay"></select>
+            </div>
+            <div class="price-box" id="price-preview">К оплате: 0 тг</div>
+            <button id="book-submit-btn" type="submit" class="success" disabled>Отправить запрос на бронь</button>
+            <div id="book-msg" class="msg"></div>
+          </form>
+        </div>
+      </div>
+
       <div class="section">
-        <h2>1. Регистрация клиента</h2>
-        <form id="reg-form" onsubmit="registerClient(event)">
-          <div class="field">
-            <label for="reg-name">Ваше имя *</label>
-            <input id="reg-name" type="text" required placeholder="Например: Айдар Нурланов" />
-          </div>
-          <div class="field">
-            <label for="reg-phone">Телефон / ID *</label>
-            <input id="reg-phone" type="text" required placeholder="Например: +7 701 555 01 02" />
-          </div>
-          <button type="submit" class="primary">Сохранить профиль клиента</button>
-          <div id="reg-msg" class="msg"></div>
-        </form>
+        <h2>Свободные автомобили</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Фото</th>
+              <th>Марка / модель</th>
+              <th>Госномер</th>
+              <th>Цена / час</th>
+            </tr>
+          </thead>
+          <tbody id="avail-cars"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ВКЛАДКА 2: ПРОФИЛЬ -->
+    <div id="tab-profile" class="tab-panel">
+      <div class="grid-2">
+        <div class="section">
+          <h2>Данные профиля</h2>
+          <div id="profile-summary" class="profile-chip" style="margin-bottom:14px;">Профиль ещё не создан.</div>
+          <button class="danger-btn" onclick="logoutClient()">Выйти / Сменить клиента</button>
+        </div>
+
+        <div class="section">
+          <h2>Способ оплаты (добавить карту)</h2>
+          <p class="subtitle" style="margin-bottom:12px;">Для демонстрации укажите название/банк и последние 4 цифры карты (реальные данные и CVV не вводятся).</p>
+          <form id="card-form" onsubmit="addCard(event)">
+            <div class="field">
+              <label for="card-label">Название / банк *</label>
+              <input id="card-label" type="text" required placeholder="Например: Kaspi Gold / Visa" />
+            </div>
+            <div class="field">
+              <label for="card-last4">Последние 4 цифры карты *</label>
+              <input id="card-last4" type="text" maxlength="4" pattern="\d{4}" required placeholder="Например: 4821" />
+            </div>
+            <button id="card-submit-btn" type="submit" class="primary" disabled>Добавить карту</button>
+            <div id="card-msg" class="msg"></div>
+          </form>
+          <div id="cards-list" class="card-list"></div>
+        </div>
       </div>
 
       <div class="section">
-        <h2>2. Запрос на бронирование</h2>
-        <form id="booking-form" onsubmit="sendBookingRequest(event)">
-          <div class="field">
-            <label for="book-car">Выберите свободный автомобиль *</label>
-            <select id="book-car" required onchange="updatePrice()"></select>
-          </div>
-          <div class="field">
-            <label for="book-hours">Количество часов *</label>
-            <input id="book-hours" type="number" min="1" max="72" value="3" required oninput="updatePrice()" />
-          </div>
-          <div class="price-box" id="price-preview">К оплате: 0 тг</div>
-          <button type="submit" class="success">Отправить запрос на бронь</button>
-          <div id="book-msg" class="msg"></div>
-        </form>
+        <h2>История бронирований</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Заявка</th>
+              <th>Автомобиль</th>
+              <th>Часы</th>
+              <th>Сумма</th>
+              <th>Оплата</th>
+              <th>Статус</th>
+            </tr>
+          </thead>
+          <tbody id="my-requests"></tbody>
+        </table>
       </div>
-    </div>
-
-    <div class="section" style="margin-bottom:22px;">
-      <h2>Свободные автомобили в автопарке</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>Фото</th>
-            <th>Марка / модель</th>
-            <th>Госномер</th>
-            <th>Цена / час</th>
-          </tr>
-        </thead>
-        <tbody id="avail-cars"></tbody>
-      </table>
-    </div>
-
-    <div class="section">
-      <h2>Мои запросы на бронь</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>Заявка</th>
-            <th>Автомобиль</th>
-            <th>Часы</th>
-            <th>Сумма</th>
-            <th>Статус</th>
-          </tr>
-        </thead>
-        <tbody id="my-requests"></tbody>
-      </table>
     </div>
   </div>
 
@@ -147,6 +224,7 @@
     const CARS_KEY = "carshare_demo_cars_v1";
     const REQ_KEY = "carshare_booking_requests_v1";
     const CLIENT_KEY = "carshare_demo_client_v1";
+    const CARDS_KEY = "carshare_demo_cards_v1";
 
     function loadCars() {
       try { const p = JSON.parse(localStorage.getItem(CARS_KEY) || "[]"); if (Array.isArray(p)) return p; } catch (e) {}
@@ -162,28 +240,124 @@
     function loadClient() {
       try { return JSON.parse(localStorage.getItem(CLIENT_KEY) || "null"); } catch (e) { return null; }
     }
+    function loadCards() {
+      try { const p = JSON.parse(localStorage.getItem(CARDS_KEY) || "[]"); if (Array.isArray(p)) return p; } catch (e) {}
+      return [];
+    }
+    function saveCards(cards) {
+      try { localStorage.setItem(CARDS_KEY, JSON.stringify(cards)); } catch (e) {}
+    }
+
+    function switchTab(tab) {
+      document.getElementById("tab-main").classList.toggle("active", tab === "main");
+      document.getElementById("tab-profile").classList.toggle("active", tab === "profile");
+      document.getElementById("tab-btn-main").classList.toggle("active", tab === "main");
+      document.getElementById("tab-btn-profile").classList.toggle("active", tab === "profile");
+      refreshAll();
+    }
 
     function registerClient(event) {
       event.preventDefault();
       const name = document.getElementById("reg-name").value.trim();
       const phone = document.getElementById("reg-phone").value.trim();
       if (!name || !phone) return;
-      const profile = { name, phone };
-      localStorage.setItem(CLIENT_KEY, JSON.stringify(profile));
-      renderClient();
-      document.getElementById("reg-msg").textContent = "Профиль сохранён. Теперь можно отправить запрос на бронь.";
+      localStorage.setItem(CLIENT_KEY, JSON.stringify({ name, phone }));
+      document.getElementById("reg-msg").textContent = "Регистрация пройдена! Теперь доступно бронирование и раздел Профиль.";
+      refreshAll();
+    }
+
+    function logoutClient() {
+      localStorage.removeItem(CLIENT_KEY);
+      document.getElementById("reg-form").reset();
+      document.getElementById("reg-msg").textContent = "";
+      refreshAll();
     }
 
     function renderClient() {
       const c = loadClient();
-      const el = document.getElementById("header-client");
+      const header = document.getElementById("header-client");
+      const summary = document.getElementById("profile-summary");
+      const lockBanner = document.getElementById("booking-lock");
+      const bookBtn = document.getElementById("book-submit-btn");
+      const cardBtn = document.getElementById("card-submit-btn");
+
       if (!c) {
-        el.textContent = "Клиент не зарегистрирован";
+        header.textContent = "Статус: не зарегистрирован";
+        summary.textContent = "Профиль ещё не создан. Перейдите на вкладку «Главный» и заполните регистрацию.";
+        lockBanner.style.display = "block";
+        bookBtn.disabled = true;
+        cardBtn.disabled = true;
         return;
       }
-      el.innerHTML = `Клиент: <b>${c.name}</b> <span style="color:#94a3b8;">(${c.phone})</span>`;
+
+      header.innerHTML = `Клиент: <b>${c.name}</b> <span style="color:#94a3b8;">(${c.phone})</span>`;
+      summary.innerHTML = `<div><b>Имя:</b> ${c.name}</div><div><b>Телефон / ID:</b> ${c.phone}</div>`;
       document.getElementById("reg-name").value = c.name;
       document.getElementById("reg-phone").value = c.phone;
+      lockBanner.style.display = "none";
+      bookBtn.disabled = false;
+      cardBtn.disabled = false;
+    }
+
+    function addCard(event) {
+      event.preventDefault();
+      const client = loadClient();
+      if (!client) return;
+      const label = document.getElementById("card-label").value.trim();
+      const last4 = document.getElementById("card-last4").value.trim();
+      if (!label || !/^\d{4}$/.test(last4)) return;
+      const cards = loadCards();
+      cards.push({ id: Date.now(), ownerPhone: client.phone, label, last4 });
+      saveCards(cards);
+      document.getElementById("card-form").reset();
+      document.getElementById("card-msg").textContent = `Карта ${label} •••• ${last4} добавлена.`;
+      renderCards();
+      renderPaymentSelect();
+    }
+
+    function removeCard(id) {
+      const cards = loadCards().filter((c) => c.id !== id);
+      saveCards(cards);
+      renderCards();
+      renderPaymentSelect();
+    }
+
+    function renderCards() {
+      const client = loadClient();
+      const box = document.getElementById("cards-list");
+      box.innerHTML = "";
+      if (!client) return;
+      const myCards = loadCards().filter((c) => c.ownerPhone === client.phone);
+      if (myCards.length === 0) {
+        box.innerHTML = `<div style="color:#94a3b8;font-size:13px;">Сохранённых карт пока нет.</div>`;
+        return;
+      }
+      myCards.forEach((c) => {
+        const div = document.createElement("div");
+        div.className = "pay-card";
+        div.innerHTML = `
+          <div><b>${c.label}</b> •••• <code>${c.last4}</code></div>
+          <button class="danger-btn" onclick="removeCard(${c.id})">Удалить</button>
+        `;
+        box.appendChild(div);
+      });
+    }
+
+    function renderPaymentSelect() {
+      const client = loadClient();
+      const sel = document.getElementById("book-pay");
+      const prev = sel.value;
+      sel.innerHTML = `<option value="Наличные / при получении">Наличные / при получении</option>`;
+      if (client) {
+        const myCards = loadCards().filter((c) => c.ownerPhone === client.phone);
+        myCards.forEach((c) => {
+          const opt = document.createElement("option");
+          opt.value = `${c.label} •••• ${c.last4}`;
+          opt.textContent = `Карта: ${c.label} •••• ${c.last4}`;
+          sel.appendChild(opt);
+        });
+      }
+      if (prev) sel.value = prev;
     }
 
     function updatePrice() {
@@ -201,12 +375,13 @@
       event.preventDefault();
       const client = loadClient();
       if (!client) {
-        alert("Сначала заполните и сохраните регистрацию клиента слева.");
+        alert("Сначала пройдите регистрацию клиента.");
         return;
       }
       const cars = loadCars().filter((c) => c.status === "available");
       const carId = Number(document.getElementById("book-car").value);
       const hours = Math.max(1, Number(document.getElementById("book-hours").value) || 1);
+      const paymentMethod = document.getElementById("book-pay").value || "Наличные / при получении";
       const car = cars.find((c) => c.id === carId);
       if (!car) {
         alert("Выбранный автомобиль сейчас недоступен.");
@@ -223,6 +398,7 @@
         carPlate: car.plate,
         hours,
         totalPrice: car.rate * hours,
+        paymentMethod,
         status: "pending"
       });
       saveRequests(reqs);
@@ -269,13 +445,13 @@
       const tbody = document.getElementById("my-requests");
       tbody.innerHTML = "";
       if (reqs.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" style="color:#94a3b8;">Запросов пока нет.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" style="color:#94a3b8;">История бронирований пока пуста.</td></tr>`;
         return;
       }
       reqs.slice().reverse().forEach((r) => {
         const map = {
-          pending: ["pending", "Ожидает подтверждения главного"],
-          approved: ["approved", "Бронь подтверждена"],
+          pending: ["pending", "Ожидает подтверждения"],
+          approved: ["approved", "Подтверждена"],
           rejected: ["rejected", "Отклонена"]
         };
         const [cls, txt] = map[r.status] || ["pending", r.status];
@@ -285,13 +461,21 @@
           <td>${r.carModel} (<code>${r.carPlate}</code>)</td>
           <td>${r.hours} ч</td>
           <td><b>${r.totalPrice} тг</b></td>
+          <td>${r.paymentMethod || "Не указан"}</td>
           <td><span class="badge ${cls}">${txt}</span></td>
         `;
         tbody.appendChild(tr);
       });
     }
 
-    function refreshAll() { renderClient(); renderAvailableCars(); renderMyRequests(); }
+    function refreshAll() {
+      renderClient();
+      renderPaymentSelect();
+      renderAvailableCars();
+      renderCards();
+      renderMyRequests();
+    }
+
     window.addEventListener("storage", refreshAll);
     refreshAll();
   </script>
