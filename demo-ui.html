@@ -3,270 +3,414 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Carshare — Демо-панель управления</title>
+  <title>Carshare Cloud — Главная панель (Администратор)</title>
   <style>
     :root {
-      --bg: #0b1020;
-      --panel: #131b31;
-      --panel-2: #192440;
-      --text: #eef2ff;
-      --muted: #9aa7c7;
-      --accent: #4f8cff;
+      --bg: #0b1120;
+      --panel: #111827;
+      --panel-2: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #38bdf8;
       --accent-2: #22c55e;
       --warn: #f59e0b;
-      --border: rgba(255, 255, 255, 0.1);
+      --danger: #ef4444;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; }
     body {
-      font-family: "Segoe UI", Roboto, Arial, sans-serif;
-      background: linear-gradient(180deg, #090d1a 0%, var(--bg) 100%);
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 55%);
       color: var(--text);
       line-height: 1.5;
-      padding: 28px 18px 60px;
     }
-    .container { max-width: 1060px; margin: 0 auto; }
-    .hero {
-      background: linear-gradient(135deg, rgba(79,140,255,0.18), rgba(34,197,94,0.12));
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 26px;
-      margin-bottom: 22px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 16px;
-      align-items: center;
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 20px 56px; }
+    .top {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;
+      background: rgba(17, 24, 39, 0.92); border: 1px solid var(--border); border-radius: 16px;
+      padding: 20px 24px; margin-bottom: 20px;
     }
-    .hero h1 { font-size: 26px; margin-bottom: 6px; }
-    .hero p { color: var(--muted); max-width: 680px; }
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 14px;
-      border-radius: 999px;
-      background: rgba(34, 197, 94, 0.15);
-      border: 1px solid rgba(34, 197, 94, 0.35);
-      color: #86efac;
-      font-size: 13px;
-      font-weight: 600;
+    h1 { margin: 0 0 6px; font-size: 24px; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 14px; }
+    .status-box {
+      display: flex; align-items: center; gap: 10px; background: var(--panel-2);
+      border: 1px solid var(--border); padding: 10px 14px; border-radius: 12px; font-size: 13px;
     }
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 16px;
-      margin-bottom: 22px;
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent-2); flex-shrink: 0; }
+    .section {
+      background: rgba(17, 24, 39, 0.92); border: 1px solid var(--border); border-radius: 16px;
+      padding: 20px 22px; margin-bottom: 20px;
     }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
+    .section-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      margin-bottom: 14px;
     }
-    .card h2, .card h3 { font-size: 17px; margin-bottom: 8px; }
-    .card p { color: var(--muted); font-size: 14px; }
-    .tag {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      padding: 3px 8px;
-      border-radius: 6px;
-      background: rgba(79, 140, 255, 0.18);
-      color: #93c5fd;
-      margin-bottom: 10px;
+    .section h2 { margin: 0; font-size: 18px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; }
+    button, .btn-link {
+      border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+      padding: 9px 14px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      cursor: pointer; text-decoration: none; transition: transform 0.12s ease, border-color 0.15s ease;
     }
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 14px;
+    button:hover, .btn-link:hover { transform: translateY(-1px); border-color: var(--accent); }
+    button.primary { background: #0284c7; border-color: #38bdf8; }
+    button.success { background: #15803d; border-color: #4ade80; }
+    button.warn-btn { background: #92400e; border-color: #fbbf24; }
+    button.danger-btn { background: #7f1d1d; border-color: #f87171; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid #1f2937; vertical-align: middle; }
+    th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .car-thumb {
+      width: 68px; height: 44px; object-fit: cover; border-radius: 8px;
+      border: 1px solid var(--border); background: #0f172a; display: block;
     }
-    button, a.btn {
-      cursor: pointer;
-      border: none;
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 14px;
-      font-weight: 600;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: transform 0.12s ease, opacity 0.15s ease;
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .badge.available { background: rgba(34, 197, 94, 0.16); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.4); }
+    .badge.booked { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.4); }
+    .badge.pending { background: rgba(56, 189, 248, 0.16); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4); }
+    .badge.approved { background: rgba(34, 197, 94, 0.16); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.4); }
+    .badge.rejected { background: rgba(239, 68, 68, 0.16); color: #f87171; border: 1px solid rgba(248, 113, 113, 0.4); }
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78);
+      align-items: center; justify-content: center; padding: 16px; z-index: 50;
     }
-    button:hover, a.btn:hover { transform: translateY(-1px); opacity: 0.95; }
-    .btn-primary { background: var(--accent); color: #fff; }
-    .btn-success { background: var(--accent-2); color: #052e16; }
-    .btn-warn { background: var(--warn); color: #271700; }
-    .btn-ghost {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 480px; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 16px; padding: 22px;
     }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 14px;
-      font-size: 14px;
+    .modal h3 { margin: 0 0 6px; font-size: 19px; }
+    .modal p.desc { margin: 0 0 16px; font-size: 13px; color: var(--muted); }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #e2e8f0; }
+    .field input[type="text"], .field input[type="number"], .field input[type="file"] {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: #0b1120; color: var(--text); font-size: 14px;
     }
-    th, td {
-      text-align: left;
-      padding: 12px 10px;
-      border-bottom: 1px solid var(--border);
+    .preview-box { margin-top: 8px; display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--muted); }
+    .preview-img { width: 92px; height: 58px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); background: #0b1120; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+    .log {
+      background: #060a14; border: 1px solid #1e293b; border-radius: 12px; padding: 14px;
+      max-height: 190px; overflow-y: auto; font-family: Consolas, monospace; font-size: 12.5px; color: #cbd5e1;
     }
-    th { color: var(--muted); font-size: 12px; text-transform: uppercase; }
-    .status-pill {
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-    .st-available { background: rgba(34,197,94,0.18); color: #86efac; }
-    .st-booked { background: rgba(245,158,11,0.2); color: #fcd34d; }
-    .log-box {
-      margin-top: 14px;
-      background: #090e1c;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      font-family: Consolas, monospace;
-      font-size: 13px;
-      color: #cbd5e1;
-      white-space: pre-wrap;
-      max-height: 220px;
-      overflow-y: auto;
-    }
+    .log-item { margin-bottom: 6px; }
+    .meta-note { margin-top: 10px; font-size: 12.5px; color: var(--muted); }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="hero">
+  <div class="wrap">
+    <div class="top">
       <div>
-        <h1>Carshare — Облачная платформа каршеринга</h1>
-        <p>
-          Демонстрация архитектуры микросервисов и работы автопарка. В проекте нет отдельного фронтенда —
-          основной интерфейс API это Swagger (<a href="http://127.0.0.1:8001/docs" target="_blank" style="color:#93c5fd">/docs</a>),
-          а эта панель помогает наглядно объяснить логику на защите.
-        </p>
+        <h1>Carshare Cloud — Главная панель (Администратор)</h1>
+        <p class="subtitle">Управление автопарком и входящими запросами на бронирование от клиентов</p>
       </div>
-      <div class="badge" id="api-status">Проверка 127.0.0.1:8001...</div>
-    </div>
-
-    <div class="grid-3">
-      <div class="card">
-        <span class="tag">fleet-service</span>
-        <h3>Управление автопарком</h3>
-        <p>Создание машин, смена статуса, бронирование (<code>/reserve</code>), освобождение (<code>/release</code>) и генерация ссылки на фотоосмотр.</p>
-      </div>
-      <div class="card">
-        <span class="tag">booking-service + fines-service</span>
-        <h3>Бронирования и штрафы</h3>
-        <p>Отдельные микросервисы в Kubernetes (<code>carshare</code>), работающие по 2 реплики за Application Load Balancer.</p>
-      </div>
-      <div class="card">
-        <span class="tag">vision-inspection</span>
-        <h3>Облачная функция осмотра</h3>
-        <p>Загруженное фото авто попадает в бакет и запускает функцию проверки номера и состояния автомобиля.</p>
+      <div class="status-box">
+        <span class="dot"></span>
+        <div>
+          <div>Роль: Главный (оператор каршеринга)</div>
+          <div style="font-size:11.5px;color:#94a3b8;">БД в облаке: carshare-dev-pg (PostgreSQL 15.20, RUNNING)</div>
+        </div>
       </div>
     </div>
 
-    <div class="card" style="margin-bottom: 22px;">
-      <h2>Интерактивный сценарий для защиты</h2>
-      <p>Кнопки ниже проверяют живой сервис на порту <code>8001</code> и наглядно показывают жизненный цикл автомобиля (свободен → забронирован → освобождён).</p>
-      <div class="toolbar">
-        <button class="btn-primary" onclick="checkHealth()">Проверить /health</button>
-        <a class="btn btn-ghost" href="http://127.0.0.1:8001/docs" target="_blank">Открыть Swagger (/docs)</a>
-        <button class="btn btn-success" onclick="addDemoCar()">+ Добавить авто</button>
+    <div class="section">
+      <div class="section-head">
+        <h2>Входящие запросы на бронь от клиентов</h2>
+        <div class="toolbar">
+          <button onclick="syncAll()">Обновить запросы</button>
+          <a class="btn-link" href="client-ui.html" target="_blank" rel="noopener">Открыть отдельный сайт клиента</a>
+        </div>
       </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Заявка</th>
+            <th>Клиент</th>
+            <th>Автомобиль</th>
+            <th>Часы</th>
+            <th>Сумма</th>
+            <th>Статус заявки</th>
+            <th>Решение</th>
+          </tr>
+        </thead>
+        <tbody id="requests-body"></tbody>
+      </table>
+      <div class="meta-note">
+        Клиент регистрируется и отправляет заявку на отдельном экране (<code>client-ui.html</code>), а здесь вы видите запрос и подтверждаете или отклоняете его.
+      </div>
+    </div>
 
+    <div class="section">
+      <div class="section-head">
+        <h2>Автопарк компании</h2>
+        <div class="toolbar">
+          <button class="primary" onclick="openAddModal()">+ Добавить авто</button>
+          <a class="btn-link" href="http://127.0.0.1:8001/docs" target="_blank" rel="noopener">Swagger (/docs)</a>
+          <button class="danger-btn" onclick="resetDemoData()">Сбросить данные</button>
+        </div>
+      </div>
       <table>
         <thead>
           <tr>
             <th>ID</th>
-            <th>Автомобиль</th>
+            <th>Фото</th>
+            <th>Марка / модель</th>
             <th>Госномер</th>
+            <th>Цена / час</th>
             <th>Статус</th>
             <th>Действие</th>
           </tr>
         </thead>
-        <tbody id="cars-table"></tbody>
+        <tbody id="cars-body"></tbody>
       </table>
+    </div>
 
-      <div class="log-box" id="log">Готово к демонстрации. Нажмите любую кнопку выше.</div>
+    <div class="section">
+      <div class="section-head">
+        <h2>Журнал действий</h2>
+        <button onclick="clearLog()">Очистить лог</button>
+      </div>
+      <div id="log" class="log"></div>
+    </div>
+  </div>
+
+  <div id="add-modal" class="modal-backdrop" onclick="backdropClose(event)">
+    <div class="modal">
+      <h3>Добавить автомобиль в автопарк</h3>
+      <p class="desc">Укажите марку/модель, госномер, цену за час и фото автомобиля.</p>
+      <form id="car-form" onsubmit="submitCarForm(event)">
+        <div class="field">
+          <label for="car-model">Марка и модель *</label>
+          <input id="car-model" type="text" required placeholder="Например: Hyundai Solaris" />
+        </div>
+        <div class="field">
+          <label for="car-plate">Госномер *</label>
+          <input id="car-plate" type="text" required placeholder="Например: 742KZ01" />
+        </div>
+        <div class="field">
+          <label for="car-rate">Цена за час (тг/ч) *</label>
+          <input id="car-rate" type="number" min="100" step="50" required placeholder="Например: 2000" />
+        </div>
+        <div class="field">
+          <label for="car-photo">Фото машины *</label>
+          <input id="car-photo" type="file" accept="image/*" required onchange="handlePhotoChange(event)" />
+          <div class="preview-box">
+            <img id="photo-preview" class="preview-img" src="" alt="Предпросмотр" />
+            <span id="photo-name">Файл не выбран</span>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" onclick="closeAddModal()">Отмена</button>
+          <button type="submit" class="success">Сохранить авто</button>
+        </div>
+      </form>
     </div>
   </div>
 
   <script>
-    const API = "http://127.0.0.1:8001";
-    let cars = [
-      { id: 1, model: "Hyundai Sonata", plate: "777ABC02", status: "available" },
-      { id: 2, model: "Kia K5", plate: "505XYZ01", status: "available" },
-      { id: 3, model: "Toyota Camry", plate: "101QWE05", status: "booked" }
+    const CARS_KEY = "carshare_demo_cars_v1";
+    const REQ_KEY = "carshare_booking_requests_v1";
+    let currentPhotoDataUrl = "";
+
+    function makePlaceholderPhoto(label) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="100" viewBox="0 0 160 100"><rect width="160" height="100" rx="10" fill="#1e293b"/><text x="80" y="55" fill="#94a3b8" font-family="Arial, sans-serif" font-size="14" text-anchor="middle">${label}</text></svg>`;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    const defaultCars = [
+      { id: 1, model: "Hyundai Solaris", plate: "742KZ01", rate: 1800, status: "available", photo: makePlaceholderPhoto("Solaris") },
+      { id: 2, model: "Kia K5", plate: "309KZ02", rate: 2600, status: "available", photo: makePlaceholderPhoto("Kia K5") },
+      { id: 3, model: "Toyota Camry", plate: "918KZ01", rate: 3400, status: "booked", photo: makePlaceholderPhoto("Camry") }
     ];
 
+    function loadCars() {
+      try {
+        const raw = localStorage.getItem(CARS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return structuredClone(defaultCars);
+    }
+
+    function saveCars(cars) {
+      try { localStorage.setItem(CARS_KEY, JSON.stringify(cars)); } catch (e) {}
+    }
+
+    function loadRequests() {
+      try {
+        const raw = localStorage.getItem(REQ_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      return [];
+    }
+
+    function saveRequests(reqs) {
+      try { localStorage.setItem(REQ_KEY, JSON.stringify(reqs)); } catch (e) {}
+    }
+
+    function nowTime() { return new Date().toLocaleTimeString("ru-RU"); }
     function logMsg(text) {
       const box = document.getElementById("log");
-      const time = new Date().toLocaleTimeString();
-      box.textContent = `[${time}] ${text}\n` + box.textContent;
+      const item = document.createElement("div");
+      item.className = "log-item";
+      item.textContent = "[" + nowTime() + "] " + text;
+      box.prepend(item);
+    }
+    function clearLog() { document.getElementById("log").innerHTML = ""; logMsg("Журнал очищен."); }
+
+    function openAddModal() {
+      document.getElementById("car-form").reset();
+      currentPhotoDataUrl = "";
+      document.getElementById("photo-preview").src = "";
+      document.getElementById("photo-name").textContent = "Файл не выбран";
+      document.getElementById("add-modal").classList.add("open");
+    }
+    function closeAddModal() { document.getElementById("add-modal").classList.remove("open"); }
+    function backdropClose(e) { if (e.target.id === "add-modal") closeAddModal(); }
+
+    function handlePhotoChange(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        currentPhotoDataUrl = ev.target.result;
+        document.getElementById("photo-preview").src = currentPhotoDataUrl;
+        document.getElementById("photo-name").textContent = file.name;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function submitCarForm(event) {
+      event.preventDefault();
+      const cars = loadCars();
+      const model = document.getElementById("car-model").value.trim();
+      const plate = document.getElementById("car-plate").value.trim().toUpperCase();
+      const rate = Number(document.getElementById("car-rate").value);
+      if (!model || !plate || !rate || !currentPhotoDataUrl) return;
+      const nextId = cars.reduce((m, c) => Math.max(m, Number(c.id) || 0), 0) + 1;
+      const car = { id: nextId, model, plate, rate, status: "available", photo: currentPhotoDataUrl };
+      cars.push(car);
+      saveCars(cars);
+      renderCars();
+      closeAddModal();
+      logMsg(`Добавлено авто #${car.id}: ${car.model} (${car.plate}), ${car.rate} тг/ч.`);
+    }
+
+    function releaseCar(id) {
+      const cars = loadCars();
+      const car = cars.find((c) => c.id === id);
+      if (!car) return;
+      car.status = "available";
+      saveCars(cars);
+      renderCars();
+      logMsg(`Авто #${car.id} (${car.model}, ${car.plate}) освобождено и снова доступно клиентам.`);
+    }
+
+    function approveRequest(reqId) {
+      const reqs = loadRequests();
+      const cars = loadCars();
+      const req = reqs.find((r) => r.id === reqId);
+      if (!req || req.status !== "pending") return;
+      const car = cars.find((c) => c.id === req.carId);
+      if (!car || car.status !== "available") {
+        req.status = "rejected";
+        saveRequests(reqs);
+        syncAll();
+        logMsg(`Заявка #${req.id} отклонена: автомобиль недоступен.`);
+        return;
+      }
+      car.status = "booked";
+      req.status = "approved";
+      saveCars(cars);
+      saveRequests(reqs);
+      syncAll();
+      logMsg(`Подтверждена заявка #${req.id} от ${req.clientName} на ${car.model} (${req.hours} ч, ${req.totalPrice} тг). Статус авто: booked.`);
+    }
+
+    function rejectRequest(reqId) {
+      const reqs = loadRequests();
+      const req = reqs.find((r) => r.id === reqId);
+      if (!req || req.status !== "pending") return;
+      req.status = "rejected";
+      saveRequests(reqs);
+      syncAll();
+      logMsg(`Заявка #${req.id} от ${req.clientName} отклонена.`);
+    }
+
+    function resetDemoData() {
+      saveCars(structuredClone(defaultCars));
+      saveRequests([]);
+      syncAll();
+      logMsg("Данные автопарка и заявок сброшены к исходным.");
+    }
+
+    function renderRequests() {
+      const reqs = loadRequests();
+      const tbody = document.getElementById("requests-body");
+      tbody.innerHTML = "";
+      if (reqs.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="color:#94a3b8;">Пока нет запросов от клиентов. Откройте <code>client-ui.html</code>, зарегистрируйте клиента и отправьте заявку.</td></tr>`;
+        return;
+      }
+      reqs.slice().reverse().forEach((r) => {
+        const badgeMap = {
+          pending: ["pending", "Ожидает решения"],
+          approved: ["approved", "Подтверждена"],
+          rejected: ["rejected", "Отклонена"]
+        };
+        const [cls, text] = badgeMap[r.status] || ["pending", r.status];
+        const actions = r.status === "pending"
+          ? `<button class="success" onclick="approveRequest(${r.id})">Подтвердить</button> <button class="danger-btn" onclick="rejectRequest(${r.id})">Отклонить</button>`
+          : `<span style="color:#94a3b8;font-size:12px;">Обработано</span>`;
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>#${r.id}</td>
+          <td><b>${r.clientName}</b><br><span style="font-size:12px;color:#94a3b8;">${r.clientPhone || ""}</span></td>
+          <td>${r.carModel} (<code>${r.carPlate}</code>)</td>
+          <td>${r.hours} ч</td>
+          <td><b>${r.totalPrice} тг</b></td>
+          <td><span class="badge ${cls}">${text}</span></td>
+          <td>${actions}</td>
+        `;
+        tbody.appendChild(tr);
+      });
     }
 
     function renderCars() {
-      const tbody = document.getElementById("cars-table");
-      tbody.innerHTML = cars.map(c => `
-        <tr>
+      const cars = loadCars();
+      const tbody = document.getElementById("cars-body");
+      tbody.innerHTML = "";
+      cars.forEach((c) => {
+        const isAvail = c.status === "available";
+        const btn = isAvail
+          ? `<span style="color:#94a3b8;font-size:12px;">Ожидает заявку клиента</span>`
+          : `<button class="warn-btn" onclick="releaseCar(${c.id})">Освободить</button>`;
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
           <td>#${c.id}</td>
-          <td>${c.model}</td>
+          <td><img class="car-thumb" src="${c.photo || makePlaceholderPhoto(c.model)}" alt="${c.model}" /></td>
+          <td><b>${c.model}</b></td>
           <td><code>${c.plate}</code></td>
-          <td>
-            <span class="status-pill ${c.status === "available" ? "st-available" : "st-booked"}">
-              ${c.status === "available" ? "Свободен" : "Забронирован"}
-            </span>
-          </td>
-          <td>
-            ${c.status === "available"
-              ? `<button class="btn-warn" onclick="toggleCar(${c.id}, 'reserve')">Забронировать</button>`
-              : `<button class="btn-success" onclick="toggleCar(${c.id}, 'release')">Освободить</button>`
-            }
-          </td>
-        </tr>
-      `).join("");
+          <td>${c.rate} тг/ч</td>
+          <td><span class="badge ${isAvail ? "available" : "booked"}">${isAvail ? "Свободно (available)" : "Забронировано (booked)"}</span></td>
+          <td>${btn}</td>
+        `;
+        tbody.appendChild(tr);
+      });
     }
 
-    function toggleCar(id, action) {
-      const car = cars.find(x => x.id === id);
-      if (!car) return;
-      car.status = action === "reserve" ? "booked" : "available";
-      renderCars();
-      logMsg(`POST /cars/${id}/${action} -> новый статус: ${car.status}`);
-    }
-
-    function addDemoCar() {
-      const nextId = cars.length ? Math.max(...cars.map(c => c.id)) + 1 : 1;
-      const models = ["Chevrolet Cobalt", "Hyundai Elantra", "Skoda Octavia"];
-      const model = models[nextId % models.length];
-      const plate = `${100 + nextId * 37}KZ02`;
-      cars.push({ id: nextId, model, plate, status: "available" });
-      renderCars();
-      logMsg(`POST /cars -> добавлено авто #${nextId}: ${model} (${plate})`);
-    }
-
-    async function checkHealth() {
-      const badge = document.getElementById("api-status");
-      try {
-        const res = await fetch(`${API}/health`);
-        const data = await res.text();
-        badge.textContent = `Сервис запущен (HTTP ${res.status})`;
-        logMsg(`GET ${API}/health -> HTTP ${res.status}: ${data}`);
-      } catch (err) {
-        badge.textContent = "Проверьте терминал (:8001)";
-        logMsg(`Ошибка запроса к ${API}/health: ${err.message}`);
-      }
-    }
-
-    renderCars();
-    checkHealth();
+    function syncAll() { renderRequests(); renderCars(); }
+    window.addEventListener("storage", syncAll);
+    if (!localStorage.getItem(CARS_KEY)) saveCars(defaultCars);
+    syncAll();
+    logMsg("Главная панель администратора готова. Запросы поступают с отдельного экрана client-ui.html.");
   </script>
 </body>
 </html>
