@@ -33,6 +33,18 @@
     }
     h1 { margin: 0 0 6px; font-size: 24px; }
     .subtitle { margin: 0; color: var(--muted); font-size: 14px; }
+    .top-right { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .lang-switch {
+      display: flex; gap: 6px; background: #0b1120; border: 1px solid var(--border);
+      padding: 4px; border-radius: 12px;
+    }
+    .lang-btn {
+      border: 1px solid transparent; background: transparent; color: var(--muted);
+      padding: 6px 11px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .lang-btn.active {
+      background: #0284c7; border-color: #38bdf8; color: var(--text);
+    }
     .status-box {
       display: flex; align-items: center; gap: 10px; background: var(--panel-2);
       border: 1px solid var(--border); padding: 10px 14px; border-radius: 12px; font-size: 13px;
@@ -103,64 +115,71 @@
   <div class="wrap">
     <div class="top">
       <div>
-        <h1>Carshare Cloud — Главная панель (Администратор)</h1>
-        <p class="subtitle">Управление автопарком и входящими запросами на бронирование от клиентов</p>
+        <h1 id="t-title">Carshare Cloud — Главная панель (Администратор)</h1>
+        <p class="subtitle" id="t-subtitle">Управление автопарком и входящими запросами на бронирование от клиентов</p>
       </div>
-      <div class="status-box">
-        <span class="dot"></span>
-        <div>
-          <div>Роль: Главный (оператор каршеринга)</div>
-          <div style="font-size:11.5px;color:#94a3b8;">БД в облаке: carshare-dev-pg (PostgreSQL 15.20, RUNNING)</div>
+      <div class="top-right">
+        <div class="lang-switch" role="group" aria-label="Language switch">
+          <button id="lang-ru" class="lang-btn active" onclick="setLang('ru')">RU</button>
+          <button id="lang-kz" class="lang-btn" onclick="setLang('kz')">KZ</button>
+          <button id="lang-en" class="lang-btn" onclick="setLang('en')">EN</button>
+        </div>
+        <div class="status-box">
+          <span class="dot"></span>
+          <div>
+            <div id="t-role">Роль: Главный (оператор каршеринга)</div>
+            <div id="t-db-note" style="font-size:11.5px;color:#94a3b8;">БД в облаке: carshare-dev-pg (PostgreSQL 15.20, RUNNING)</div>
+          </div>
         </div>
       </div>
     </div>
 
     <div class="section">
       <div class="section-head">
-        <h2>Входящие запросы на бронь от клиентов</h2>
+        <h2 id="t-req-heading">Входящие запросы на бронь от клиентов</h2>
         <div class="toolbar">
-          <button onclick="syncAll()">Обновить запросы</button>
-          <a class="btn-link" href="client-ui.html" target="_blank" rel="noopener">Открыть отдельный сайт клиента</a>
+          <button id="t-refresh-btn" onclick="syncAll()">Обновить запросы</button>
+          <a class="btn-link" id="t-open-client" href="client-ui.html" target="_blank" rel="noopener">Открыть отдельный сайт клиента</a>
         </div>
       </div>
       <table>
         <thead>
           <tr>
-            <th>Заявка</th>
-            <th>Клиент</th>
-            <th>Автомобиль</th>
-            <th>Часы</th>
-            <th>Сумма</th>
-            <th>Статус заявки</th>
-            <th>Решение</th>
+            <th id="t-rth-id">Заявка</th>
+            <th id="t-rth-client">Клиент</th>
+            <th id="t-rth-car">Автомобиль</th>
+            <th id="t-rth-hours">Часы</th>
+            <th id="t-rth-sum">Сумма</th>
+            <th id="t-rth-status">Статус заявки</th>
+            <th id="t-rth-action">Решение</th>
           </tr>
         </thead>
         <tbody id="requests-body"></tbody>
       </table>
-      <div class="meta-note">
+      <div class="meta-note" id="t-req-note">
         Клиент регистрируется и отправляет заявку на отдельном экране (<code>client-ui.html</code>), а здесь вы видите запрос и подтверждаете или отклоняете его.
       </div>
     </div>
 
     <div class="section">
       <div class="section-head">
-        <h2>Автопарк компании</h2>
+        <h2 id="t-cars-heading">Автопарк компании</h2>
         <div class="toolbar">
-          <button class="primary" onclick="openAddModal()">+ Добавить авто</button>
-          <a class="btn-link" href="http://127.0.0.1:8001/docs" target="_blank" rel="noopener">Swagger (/docs)</a>
-          <button class="danger-btn" onclick="resetDemoData()">Сбросить данные</button>
+          <button class="primary" id="t-add-car-btn" onclick="openAddModal()">+ Добавить авто</button>
+          <a class="btn-link" id="t-swagger-btn" href="http://127.0.0.1:8001/docs" target="_blank" rel="noopener">Swagger (/docs)</a>
+          <button class="danger-btn" id="t-reset-btn" onclick="resetDemoData()">Сбросить данные</button>
         </div>
       </div>
       <table>
         <thead>
           <tr>
-            <th>ID</th>
-            <th>Фото</th>
-            <th>Марка / модель</th>
-            <th>Госномер</th>
-            <th>Цена / час</th>
-            <th>Статус</th>
-            <th>Действие</th>
+            <th id="t-cth-id">ID</th>
+            <th id="t-cth-photo">Фото</th>
+            <th id="t-cth-model">Марка / модель</th>
+            <th id="t-cth-plate">Госномер</th>
+            <th id="t-cth-rate">Цена / час</th>
+            <th id="t-cth-status">Статус</th>
+            <th id="t-cth-action">Действие</th>
           </tr>
         </thead>
         <tbody id="cars-body"></tbody>
@@ -169,8 +188,8 @@
 
     <div class="section">
       <div class="section-head">
-        <h2>Журнал действий</h2>
-        <button onclick="clearLog()">Очистить лог</button>
+        <h2 id="t-log-heading">Журнал действий</h2>
+        <button id="t-clear-log-btn" onclick="clearLog()">Очистить лог</button>
       </div>
       <div id="log" class="log"></div>
     </div>
@@ -178,23 +197,23 @@
 
   <div id="add-modal" class="modal-backdrop" onclick="backdropClose(event)">
     <div class="modal">
-      <h3>Добавить автомобиль в автопарк</h3>
-      <p class="desc">Укажите марку/модель, госномер, цену за час и фото автомобиля.</p>
+      <h3 id="t-modal-title">Добавить автомобиль в автопарк</h3>
+      <p class="desc" id="t-modal-desc">Укажите марку/модель, госномер, цену за час и фото автомобиля.</p>
       <form id="car-form" onsubmit="submitCarForm(event)">
         <div class="field">
-          <label for="car-model">Марка и модель *</label>
+          <label for="car-model" id="t-lbl-model">Марка и модель *</label>
           <input id="car-model" type="text" required placeholder="Например: Hyundai Solaris" />
         </div>
         <div class="field">
-          <label for="car-plate">Госномер *</label>
+          <label for="car-plate" id="t-lbl-plate">Госномер *</label>
           <input id="car-plate" type="text" required placeholder="Например: 742KZ01" />
         </div>
         <div class="field">
-          <label for="car-rate">Цена за час (тг/ч) *</label>
+          <label for="car-rate" id="t-lbl-rate">Цена за час (тг/ч) *</label>
           <input id="car-rate" type="number" min="100" step="50" required placeholder="Например: 2000" />
         </div>
         <div class="field">
-          <label for="car-photo">Фото машины *</label>
+          <label for="car-photo" id="t-lbl-photo">Фото машины *</label>
           <input id="car-photo" type="file" accept="image/*" required onchange="handlePhotoChange(event)" />
           <div class="preview-box">
             <img id="photo-preview" class="preview-img" src="" alt="Предпросмотр" />
@@ -202,8 +221,8 @@
           </div>
         </div>
         <div class="modal-actions">
-          <button type="button" onclick="closeAddModal()">Отмена</button>
-          <button type="submit" class="success">Сохранить авто</button>
+          <button type="button" id="t-cancel-btn" onclick="closeAddModal()">Отмена</button>
+          <button type="submit" class="success" id="t-save-car-btn">Сохранить авто</button>
         </div>
       </form>
     </div>
@@ -212,7 +231,270 @@
   <script>
     const CARS_KEY = "carshare_demo_cars_v1";
     const REQ_KEY = "carshare_booking_requests_v1";
+    const LANG_KEY = "carshare_demo_lang_v1";
     let currentPhotoDataUrl = "";
+
+    const I18N = {
+      ru: {
+        title: "Carshare Cloud — Главная панель (Администратор)",
+        subtitle: "Управление автопарком и входящими запросами на бронирование от клиентов",
+        role: "Роль: Главный (оператор каршеринга)",
+        dbNote: "БД в облаке: carshare-dev-pg (PostgreSQL 15.20, RUNNING)",
+        reqHeading: "Входящие запросы на бронь от клиентов",
+        refreshBtn: "Обновить запросы",
+        openClient: "Открыть отдельный сайт клиента",
+        rthId: "Заявка",
+        rthClient: "Клиент",
+        rthCar: "Автомобиль",
+        rthHours: "Часы",
+        rthSum: "Сумма",
+        rthStatus: "Статус заявки",
+        rthAction: "Решение",
+        reqNote: 'Клиент регистрируется и отправляет заявку на отдельном экране (<code>client-ui.html</code>), а здесь вы видите запрос и подтверждаете или отклоняете его.',
+        noReqs: 'Пока нет запросов от клиентов. Откройте <code>client-ui.html</code>, зарегистрируйте клиента и отправьте заявку.',
+        stPending: "Ожидает решения",
+        stApproved: "Подтверждена",
+        stRejected: "Отклонена",
+        approveBtn: "Подтвердить",
+        rejectBtn: "Отклонить",
+        processed: "Обработано",
+        hourUnit: "ч",
+        sumUnit: "тг",
+        rateUnit: "тг/ч",
+        carsHeading: "Автопарк компании",
+        addCarBtn: "+ Добавить авто",
+        swaggerBtn: "Swagger (/docs)",
+        resetBtn: "Сбросить данные",
+        cthId: "ID",
+        cthPhoto: "Фото",
+        cthModel: "Марка / модель",
+        cthPlate: "Госномер",
+        cthRate: "Цена / час",
+        cthStatus: "Статус",
+        cthAction: "Действие",
+        waitingReq: "Ожидает заявку клиента",
+        releaseBtn: "Освободить",
+        availBadge: "Свободно (available)",
+        bookedBadge: "Забронировано (booked)",
+        logHeading: "Журнал действий",
+        clearLogBtn: "Очистить лог",
+        logCleared: "Журнал очищен.",
+        logReady: "Главная панель администратора готова. Запросы поступают с отдельного экрана client-ui.html.",
+        modalTitle: "Добавить автомобиль в автопарк",
+        modalDesc: "Укажите марку/модель, госномер, цену за час и фото автомобиля.",
+        lblModel: "Марка и модель *",
+        phModel: "Например: Hyundai Solaris",
+        lblPlate: "Госномер *",
+        phPlate: "Например: 742KZ01",
+        lblRate: "Цена за час (тг/ч) *",
+        phRate: "Например: 2000",
+        lblPhoto: "Фото машины *",
+        noFile: "Файл не выбран",
+        cancelBtn: "Отмена",
+        saveCarBtn: "Сохранить авто",
+        logCarAdded: (id, model, plate, rate) => `Добавлено авто #${id}: ${model} (${plate}), ${rate} тг/ч.`,
+        logCarReleased: (id, model, plate) => `Авто #${id} (${model}, ${plate}) освобождено и снова доступно клиентам.`,
+        logReqUnavail: (id) => `Заявка #${id} отклонена: автомобиль недоступен.`,
+        logReqApproved: (id, client, model, hours, total) => `Подтверждена заявка #${id} от ${client} на ${model} (${hours} ч, ${total} тг). Статус авто: booked.`,
+        logReqRejected: (id, client) => `Заявка #${id} от ${client} отклонена.`,
+        logReset: "Данные автопарка и заявок сброшены к исходным."
+      },
+      kz: {
+        title: "Carshare Cloud — Басты панель (Әкімші)",
+        subtitle: "Автопаркті басқару және клиенттерден түскен брондау сұраныстары",
+        role: "Рөлі: Басшы (каршеринг операторы)",
+        dbNote: "Бұлттағы ДҚ: carshare-dev-pg (PostgreSQL 15.20, RUNNING)",
+        reqHeading: "Клиенттерден түскен брондау сұраныстары",
+        refreshBtn: "Сұраныстарды жаңарту",
+        openClient: "Клиенттің бөлек сайтын ашу",
+        rthId: "Өтінім",
+        rthClient: "Клиент",
+        rthCar: "Көлік",
+        rthHours: "Сағат",
+        rthSum: "Сома",
+        rthStatus: "Өтінім күйі",
+        rthAction: "Шешім",
+        reqNote: 'Клиент бөлек экранда (<code>client-ui.html</code>) тіркеліп, өтінім жібереді, ал мұнда сіз сұранысты көріп, растайсыз немесе қабылдамайсыз.',
+        noReqs: 'Клиенттерден әлі сұраныс жоқ. <code>client-ui.html</code> бетін ашып, клиентті тіркеп, өтінім жіберіңіз.',
+        stPending: "Шешім күтілуде",
+        stApproved: "Расталды",
+        stRejected: "Қабылданбады",
+        approveBtn: "Растау",
+        rejectBtn: "Қабылдамау",
+        processed: "Өңделді",
+        hourUnit: "сағ",
+        sumUnit: "₸",
+        rateUnit: "₸/сағ",
+        carsHeading: "Компания автопаркі",
+        addCarBtn: "+ Көлік қосу",
+        swaggerBtn: "Swagger (/docs)",
+        resetBtn: "Деректерді қалпына келтіру",
+        cthId: "ID",
+        cthPhoto: "Фото",
+        cthModel: "Марка / модель",
+        cthPlate: "Мемлекеттік нөмір",
+        cthRate: "Сағат бағасы",
+        cthStatus: "Күйі",
+        cthAction: "Әрекет",
+        waitingReq: "Клиент өтінімін күтуде",
+        releaseBtn: "Босату",
+        availBadge: "Бос (available)",
+        bookedBadge: "Брондалған (booked)",
+        logHeading: "Әрекеттер журналы",
+        clearLogBtn: "Журналды тазалау",
+        logCleared: "Журнал тазаланды.",
+        logReady: "Әкімшінің басты панелі дайын. Сұраныстар бөлек client-ui.html экранынан түседі.",
+        modalTitle: "Автопаркке көлік қосу",
+        modalDesc: "Марка/модельді, мемлекеттік нөмірді, сағат бағасын және көлік фотосын көрсетіңіз.",
+        lblModel: "Марка және модель *",
+        phModel: "Мысалы: Hyundai Solaris",
+        lblPlate: "Мемлекеттік нөмір *",
+        phPlate: "Мысалы: 742KZ01",
+        lblRate: "Сағат бағасы (₸/сағ) *",
+        phRate: "Мысалы: 2000",
+        lblPhoto: "Көлік фотосы *",
+        noFile: "Файл таңдалмаған",
+        cancelBtn: "Бас тарту",
+        saveCarBtn: "Көлікті сақтау",
+        logCarAdded: (id, model, plate, rate) => `#${id} көлік қосылды: ${model} (${plate}), ${rate} ₸/сағ.`,
+        logCarReleased: (id, model, plate) => `#${id} көлік (${model}, ${plate}) босатылды және клиенттерге қайта қолжетімді.`,
+        logReqUnavail: (id) => `#${id} өтінім қабылданбады: көлік қолжетімсіз.`,
+        logReqApproved: (id, client, model, hours, total) => `${client} жіберген #${id} өтінім (${model}, ${hours} сағ, ${total} ₸) расталды. Көлік күйі: booked.`,
+        logReqRejected: (id, client) => `${client} жіберген #${id} өтінім қабылданбады.`,
+        logReset: "Автопарк пен өтінім деректері бастапқы күйге қайтарылды."
+      },
+      en: {
+        title: "Carshare Cloud — Main Panel (Admin)",
+        subtitle: "Fleet management and incoming booking requests from clients",
+        role: "Role: Admin (carshare operator)",
+        dbNote: "Cloud DB: carshare-dev-pg (PostgreSQL 15.20, RUNNING)",
+        reqHeading: "Incoming Booking Requests from Clients",
+        refreshBtn: "Refresh requests",
+        openClient: "Open separate client site",
+        rthId: "Request",
+        rthClient: "Client",
+        rthCar: "Car",
+        rthHours: "Hours",
+        rthSum: "Total",
+        rthStatus: "Request status",
+        rthAction: "Decision",
+        reqNote: 'The client registers and submits a request on a separate screen (<code>client-ui.html</code>), and here you review and approve or reject it.',
+        noReqs: 'No client requests yet. Open <code>client-ui.html</code>, register a client, and send a booking request.',
+        stPending: "Pending decision",
+        stApproved: "Approved",
+        stRejected: "Rejected",
+        approveBtn: "Approve",
+        rejectBtn: "Reject",
+        processed: "Processed",
+        hourUnit: "h",
+        sumUnit: "KZT",
+        rateUnit: "KZT/h",
+        carsHeading: "Company Fleet",
+        addCarBtn: "+ Add car",
+        swaggerBtn: "Swagger (/docs)",
+        resetBtn: "Reset data",
+        cthId: "ID",
+        cthPhoto: "Photo",
+        cthModel: "Make / Model",
+        cthPlate: "Plate",
+        cthRate: "Rate / hour",
+        cthStatus: "Status",
+        cthAction: "Action",
+        waitingReq: "Waiting for client request",
+        releaseBtn: "Release",
+        availBadge: "Available (available)",
+        bookedBadge: "Booked (booked)",
+        logHeading: "Activity Log",
+        clearLogBtn: "Clear log",
+        logCleared: "Log cleared.",
+        logReady: "Admin main panel ready. Requests arrive from the separate client-ui.html screen.",
+        modalTitle: "Add Car to Fleet",
+        modalDesc: "Enter make/model, license plate, hourly rate, and a car photo.",
+        lblModel: "Make and model *",
+        phModel: "e.g. Hyundai Solaris",
+        lblPlate: "License plate *",
+        phPlate: "e.g. 742KZ01",
+        lblRate: "Hourly rate (KZT/h) *",
+        phRate: "e.g. 2000",
+        lblPhoto: "Car photo *",
+        noFile: "No file selected",
+        cancelBtn: "Cancel",
+        saveCarBtn: "Save car",
+        logCarAdded: (id, model, plate, rate) => `Added car #${id}: ${model} (${plate}), ${rate} KZT/h.`,
+        logCarReleased: (id, model, plate) => `Car #${id} (${model}, ${plate}) released and available to clients again.`,
+        logReqUnavail: (id) => `Request #${id} rejected: car is unavailable.`,
+        logReqApproved: (id, client, model, hours, total) => `Approved request #${id} from ${client} for ${model} (${hours} h, ${total} KZT). Car status: booked.`,
+        logReqRejected: (id, client) => `Request #${id} from ${client} rejected.`,
+        logReset: "Fleet and request data reset to defaults."
+      }
+    };
+
+    function getLang() {
+      const saved = localStorage.getItem(LANG_KEY);
+      return I18N[saved] ? saved : "ru";
+    }
+
+    function t() {
+      return I18N[getLang()];
+    }
+
+    function setLang(lang) {
+      if (!I18N[lang]) return;
+      localStorage.setItem(LANG_KEY, lang);
+      document.documentElement.lang = lang;
+      ["ru", "kz", "en"].forEach((code) => {
+        document.getElementById("lang-" + code).classList.toggle("active", code === lang);
+      });
+      applyStaticTranslations();
+      syncAll();
+    }
+
+    function applyStaticTranslations() {
+      const tr = t();
+      document.title = tr.title;
+      document.getElementById("t-title").textContent = tr.title;
+      document.getElementById("t-subtitle").textContent = tr.subtitle;
+      document.getElementById("t-role").textContent = tr.role;
+      document.getElementById("t-db-note").textContent = tr.dbNote;
+      document.getElementById("t-req-heading").textContent = tr.reqHeading;
+      document.getElementById("t-refresh-btn").textContent = tr.refreshBtn;
+      document.getElementById("t-open-client").textContent = tr.openClient;
+      document.getElementById("t-rth-id").textContent = tr.rthId;
+      document.getElementById("t-rth-client").textContent = tr.rthClient;
+      document.getElementById("t-rth-car").textContent = tr.rthCar;
+      document.getElementById("t-rth-hours").textContent = tr.rthHours;
+      document.getElementById("t-rth-sum").textContent = tr.rthSum;
+      document.getElementById("t-rth-status").textContent = tr.rthStatus;
+      document.getElementById("t-rth-action").textContent = tr.rthAction;
+      document.getElementById("t-req-note").innerHTML = tr.reqNote;
+      document.getElementById("t-cars-heading").textContent = tr.carsHeading;
+      document.getElementById("t-add-car-btn").textContent = tr.addCarBtn;
+      document.getElementById("t-swagger-btn").textContent = tr.swaggerBtn;
+      document.getElementById("t-reset-btn").textContent = tr.resetBtn;
+      document.getElementById("t-cth-id").textContent = tr.cthId;
+      document.getElementById("t-cth-photo").textContent = tr.cthPhoto;
+      document.getElementById("t-cth-model").textContent = tr.cthModel;
+      document.getElementById("t-cth-plate").textContent = tr.cthPlate;
+      document.getElementById("t-cth-rate").textContent = tr.cthRate;
+      document.getElementById("t-cth-status").textContent = tr.cthStatus;
+      document.getElementById("t-cth-action").textContent = tr.cthAction;
+      document.getElementById("t-log-heading").textContent = tr.logHeading;
+      document.getElementById("t-clear-log-btn").textContent = tr.clearLogBtn;
+      document.getElementById("t-modal-title").textContent = tr.modalTitle;
+      document.getElementById("t-modal-desc").textContent = tr.modalDesc;
+      document.getElementById("t-lbl-model").textContent = tr.lblModel;
+      document.getElementById("car-model").placeholder = tr.phModel;
+      document.getElementById("t-lbl-plate").textContent = tr.lblPlate;
+      document.getElementById("car-plate").placeholder = tr.phPlate;
+      document.getElementById("t-lbl-rate").textContent = tr.lblRate;
+      document.getElementById("car-rate").placeholder = tr.phRate;
+      document.getElementById("t-lbl-photo").textContent = tr.lblPhoto;
+      if (!currentPhotoDataUrl) {
+        document.getElementById("photo-name").textContent = tr.noFile;
+      }
+      document.getElementById("t-cancel-btn").textContent = tr.cancelBtn;
+      document.getElementById("t-save-car-btn").textContent = tr.saveCarBtn;
+    }
 
     function makePlaceholderPhoto(label) {
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="100" viewBox="0 0 160 100"><rect width="160" height="100" rx="10" fill="#1e293b"/><text x="80" y="55" fill="#94a3b8" font-family="Arial, sans-serif" font-size="14" text-anchor="middle">${label}</text></svg>`;
@@ -263,13 +545,13 @@
       item.textContent = "[" + nowTime() + "] " + text;
       box.prepend(item);
     }
-    function clearLog() { document.getElementById("log").innerHTML = ""; logMsg("Журнал очищен."); }
+    function clearLog() { document.getElementById("log").innerHTML = ""; logMsg(t().logCleared); }
 
     function openAddModal() {
       document.getElementById("car-form").reset();
       currentPhotoDataUrl = "";
       document.getElementById("photo-preview").src = "";
-      document.getElementById("photo-name").textContent = "Файл не выбран";
+      document.getElementById("photo-name").textContent = t().noFile;
       document.getElementById("add-modal").classList.add("open");
     }
     function closeAddModal() { document.getElementById("add-modal").classList.remove("open"); }
@@ -289,6 +571,7 @@
 
     function submitCarForm(event) {
       event.preventDefault();
+      const tr = t();
       const cars = loadCars();
       const model = document.getElementById("car-model").value.trim();
       const plate = document.getElementById("car-plate").value.trim().toUpperCase();
@@ -300,20 +583,22 @@
       saveCars(cars);
       renderCars();
       closeAddModal();
-      logMsg(`Добавлено авто #${car.id}: ${car.model} (${car.plate}), ${car.rate} тг/ч.`);
+      logMsg(tr.logCarAdded(car.id, car.model, car.plate, car.rate));
     }
 
     function releaseCar(id) {
+      const tr = t();
       const cars = loadCars();
       const car = cars.find((c) => c.id === id);
       if (!car) return;
       car.status = "available";
       saveCars(cars);
       renderCars();
-      logMsg(`Авто #${car.id} (${car.model}, ${car.plate}) освобождено и снова доступно клиентам.`);
+      logMsg(tr.logCarReleased(car.id, car.model, car.plate));
     }
 
     function approveRequest(reqId) {
+      const tr = t();
       const reqs = loadRequests();
       const cars = loadCars();
       const req = reqs.find((r) => r.id === reqId);
@@ -323,7 +608,7 @@
         req.status = "rejected";
         saveRequests(reqs);
         syncAll();
-        logMsg(`Заявка #${req.id} отклонена: автомобиль недоступен.`);
+        logMsg(tr.logReqUnavail(req.id));
         return;
       }
       car.status = "booked";
@@ -331,86 +616,89 @@
       saveCars(cars);
       saveRequests(reqs);
       syncAll();
-      logMsg(`Подтверждена заявка #${req.id} от ${req.clientName} на ${car.model} (${req.hours} ч, ${req.totalPrice} тг). Статус авто: booked.`);
+      logMsg(tr.logReqApproved(req.id, req.clientName, car.model, req.hours, req.totalPrice));
     }
 
     function rejectRequest(reqId) {
+      const tr = t();
       const reqs = loadRequests();
       const req = reqs.find((r) => r.id === reqId);
       if (!req || req.status !== "pending") return;
       req.status = "rejected";
       saveRequests(reqs);
       syncAll();
-      logMsg(`Заявка #${req.id} от ${req.clientName} отклонена.`);
+      logMsg(tr.logReqRejected(req.id, req.clientName));
     }
 
     function resetDemoData() {
       saveCars(structuredClone(defaultCars));
       saveRequests([]);
       syncAll();
-      logMsg("Данные автопарка и заявок сброшены к исходным.");
+      logMsg(t().logReset);
     }
 
     function renderRequests() {
+      const tr = t();
       const reqs = loadRequests();
       const tbody = document.getElementById("requests-body");
       tbody.innerHTML = "";
       if (reqs.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" style="color:#94a3b8;">Пока нет запросов от клиентов. Откройте <code>client-ui.html</code>, зарегистрируйте клиента и отправьте заявку.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" style="color:#94a3b8;">${tr.noReqs}</td></tr>`;
         return;
       }
       reqs.slice().reverse().forEach((r) => {
         const badgeMap = {
-          pending: ["pending", "Ожидает решения"],
-          approved: ["approved", "Подтверждена"],
-          rejected: ["rejected", "Отклонена"]
+          pending: ["pending", tr.stPending],
+          approved: ["approved", tr.stApproved],
+          rejected: ["rejected", tr.stRejected]
         };
         const [cls, text] = badgeMap[r.status] || ["pending", r.status];
         const actions = r.status === "pending"
-          ? `<button class="success" onclick="approveRequest(${r.id})">Подтвердить</button> <button class="danger-btn" onclick="rejectRequest(${r.id})">Отклонить</button>`
-          : `<span style="color:#94a3b8;font-size:12px;">Обработано</span>`;
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
+          ? `<button class="success" onclick="approveRequest(${r.id})">${tr.approveBtn}</button> <button class="danger-btn" onclick="rejectRequest(${r.id})">${tr.rejectBtn}</button>`
+          : `<span style="color:#94a3b8;font-size:12px;">${tr.processed}</span>`;
+        const row = document.createElement("tr");
+        row.innerHTML = `
           <td>#${r.id}</td>
           <td><b>${r.clientName}</b><br><span style="font-size:12px;color:#94a3b8;">${r.clientPhone || ""}</span></td>
           <td>${r.carModel} (<code>${r.carPlate}</code>)</td>
-          <td>${r.hours} ч</td>
-          <td><b>${r.totalPrice} тг</b></td>
+          <td>${r.hours} ${tr.hourUnit}</td>
+          <td><b>${r.totalPrice} ${tr.sumUnit}</b></td>
           <td><span class="badge ${cls}">${text}</span></td>
           <td>${actions}</td>
         `;
-        tbody.appendChild(tr);
+        tbody.appendChild(row);
       });
     }
 
     function renderCars() {
+      const tr = t();
       const cars = loadCars();
       const tbody = document.getElementById("cars-body");
       tbody.innerHTML = "";
       cars.forEach((c) => {
         const isAvail = c.status === "available";
         const btn = isAvail
-          ? `<span style="color:#94a3b8;font-size:12px;">Ожидает заявку клиента</span>`
-          : `<button class="warn-btn" onclick="releaseCar(${c.id})">Освободить</button>`;
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
+          ? `<span style="color:#94a3b8;font-size:12px;">${tr.waitingReq}</span>`
+          : `<button class="warn-btn" onclick="releaseCar(${c.id})">${tr.releaseBtn}</button>`;
+        const row = document.createElement("tr");
+        row.innerHTML = `
           <td>#${c.id}</td>
           <td><img class="car-thumb" src="${c.photo || makePlaceholderPhoto(c.model)}" alt="${c.model}" /></td>
           <td><b>${c.model}</b></td>
           <td><code>${c.plate}</code></td>
-          <td>${c.rate} тг/ч</td>
-          <td><span class="badge ${isAvail ? "available" : "booked"}">${isAvail ? "Свободно (available)" : "Забронировано (booked)"}</span></td>
+          <td>${c.rate} ${tr.rateUnit}</td>
+          <td><span class="badge ${isAvail ? "available" : "booked"}">${isAvail ? tr.availBadge : tr.bookedBadge}</span></td>
           <td>${btn}</td>
         `;
-        tbody.appendChild(tr);
+        tbody.appendChild(row);
       });
     }
 
     function syncAll() { renderRequests(); renderCars(); }
     window.addEventListener("storage", syncAll);
     if (!localStorage.getItem(CARS_KEY)) saveCars(defaultCars);
-    syncAll();
-    logMsg("Главная панель администратора готова. Запросы поступают с отдельного экрана client-ui.html.");
+    setLang(getLang());
+    logMsg(t().logReady);
   </script>
 </body>
 </html>
