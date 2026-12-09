@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Carshare — Аренда авто (Клиент)</title>
+  <title>Carshare — Client Portal</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -34,6 +34,18 @@
     }
     h1 { margin: 0 0 6px; font-size: 24px; }
     .subtitle { margin: 0; color: var(--muted); font-size: 14px; }
+    .top-right { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .lang-switch {
+      display: flex; gap: 6px; background: #0b1120; border: 1px solid var(--border);
+      padding: 4px; border-radius: 12px;
+    }
+    .lang-btn {
+      border: 1px solid transparent; background: transparent; color: var(--muted);
+      padding: 6px 11px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .lang-btn.active {
+      background: #0284c7; border-color: #38bdf8; color: var(--text);
+    }
     .profile-chip {
       background: #0b1120; border: 1px solid var(--border); border-radius: 12px;
       padding: 10px 14px; font-size: 13px; color: #cbd5e1;
@@ -112,15 +124,22 @@
   <div class="wrap">
     <div class="top">
       <div>
-        <h1>Carshare — Клиентский портал</h1>
-        <p class="subtitle">Сначала пройдите регистрацию, затем бронируйте авто и управляйте профилем</p>
+        <h1 id="t-title">Carshare — Клиентский портал</h1>
+        <p class="subtitle" id="t-subtitle">Сначала пройдите регистрацию, затем бронируйте авто и управляйте профилем</p>
       </div>
-      <div class="profile-chip" id="header-client">Статус: не зарегистрирован</div>
+      <div class="top-right">
+        <div class="lang-switch" role="group" aria-label="Language switch">
+          <button id="lang-ru" class="lang-btn active" onclick="setLang('ru')">RU</button>
+          <button id="lang-kz" class="lang-btn" onclick="setLang('kz')">KZ</button>
+          <button id="lang-en" class="lang-btn" onclick="setLang('en')">EN</button>
+        </div>
+        <div class="profile-chip" id="header-client">Статус: не зарегистрирован</div>
+      </div>
     </div>
 
     <div id="reply-banner" class="reply-banner">
       <span id="reply-text"></span>
-      <button onclick="switchTab('profile')">Открыть историю</button>
+      <button id="t-open-history" onclick="switchTab('profile')">Открыть историю</button>
     </div>
 
     <div class="tabs">
@@ -131,37 +150,37 @@
     <div id="tab-main" class="tab-panel active">
       <div class="grid-2">
         <div class="section">
-          <h2>1. Регистрация клиента</h2>
+          <h2 id="t-reg-heading">1. Регистрация клиента</h2>
           <form id="reg-form" onsubmit="registerClient(event)">
             <div class="field">
-              <label for="reg-name">Ваше имя *</label>
+              <label for="reg-name" id="t-reg-name-lbl">Ваше имя *</label>
               <input id="reg-name" type="text" required placeholder="Например: Шайзада Бақтияр" />
             </div>
             <div class="field">
-              <label for="reg-phone">Телефон / ID *</label>
+              <label for="reg-phone" id="t-reg-phone-lbl">Телефон / ID *</label>
               <input id="reg-phone" type="text" required placeholder="Например: 870587409591" />
             </div>
-            <button type="submit" class="primary">Зарегистрироваться / Сохранить</button>
+            <button type="submit" class="primary" id="t-reg-btn">Зарегистрироваться / Сохранить</button>
             <div id="reg-msg" class="msg"></div>
           </form>
         </div>
 
         <div class="section">
-          <h2>2. Бронирование автомобиля</h2>
+          <h2 id="t-book-heading">2. Бронирование автомобиля</h2>
           <div id="booking-lock" class="locked-banner">
             Чтобы забронировать автомобиль, сначала пройдите регистрацию слева (укажите имя и телефон/ID).
           </div>
           <form id="booking-form" onsubmit="sendBookingRequest(event)">
             <div class="field">
-              <label for="book-car">Выберите свободный автомобиль *</label>
+              <label for="book-car" id="t-book-car-lbl">Выберите свободный автомобиль *</label>
               <select id="book-car" required onchange="updatePrice()"></select>
             </div>
             <div class="field">
-              <label for="book-hours">Количество часов *</label>
+              <label for="book-hours" id="t-book-hours-lbl">Количество часов *</label>
               <input id="book-hours" type="number" min="1" max="72" value="3" required oninput="updatePrice()" />
             </div>
             <div class="field">
-              <label for="book-pay">Способ оплаты</label>
+              <label for="book-pay" id="t-book-pay-lbl">Способ оплаты</label>
               <select id="book-pay"></select>
             </div>
             <div class="price-box" id="price-preview">К оплате: 0 тг</div>
@@ -172,14 +191,14 @@
       </div>
 
       <div class="section">
-        <h2>Свободные автомобили</h2>
+        <h2 id="t-avail-heading">Свободные автомобили</h2>
         <table>
           <thead>
             <tr>
-              <th>Фото</th>
-              <th>Марка / модель</th>
-              <th>Госномер</th>
-              <th>Цена / час</th>
+              <th id="t-th-photo">Фото</th>
+              <th id="t-th-model">Марка / модель</th>
+              <th id="t-th-plate">Госномер</th>
+              <th id="t-th-rate">Цена / час</th>
             </tr>
           </thead>
           <tbody id="avail-cars"></tbody>
@@ -190,21 +209,21 @@
     <div id="tab-profile" class="tab-panel">
       <div class="grid-2">
         <div class="section">
-          <h2>Данные профиля</h2>
+          <h2 id="t-prof-heading">Данные профиля</h2>
           <div id="profile-summary" class="profile-chip" style="margin-bottom:14px;">Профиль ещё не создан.</div>
-          <button class="danger-btn" onclick="logoutClient()">Выйти / Сменить клиента</button>
+          <button class="danger-btn" id="t-logout-btn" onclick="logoutClient()">Выйти / Сменить клиента</button>
         </div>
 
         <div class="section">
-          <h2>Способ оплаты (добавить карту)</h2>
-          <p class="subtitle" style="margin-bottom:12px;">Для демонстрации укажите название/банк и последние 4 цифры карты (реальные данные и CVV не вводятся).</p>
+          <h2 id="t-card-heading">Способ оплаты (добавить карту)</h2>
+          <p class="subtitle" id="t-card-note" style="margin-bottom:12px;">Для демонстрации укажите название/банк и последние 4 цифры карты (реальные данные и CVV не вводятся).</p>
           <form id="card-form" onsubmit="addCard(event)">
             <div class="field">
-              <label for="card-label">Название / банк *</label>
+              <label for="card-label" id="t-card-label-lbl">Название / банк *</label>
               <input id="card-label" type="text" required placeholder="Например: Kaspi Gold / Visa" />
             </div>
             <div class="field">
-              <label for="card-last4">Последние 4 цифры карты *</label>
+              <label for="card-last4" id="t-card-last4-lbl">Последние 4 цифры карты *</label>
               <input id="card-last4" type="text" maxlength="4" pattern="\d{4}" required placeholder="Например: 4821" />
             </div>
             <button id="card-submit-btn" type="submit" class="primary" disabled>Добавить карту</button>
@@ -215,16 +234,16 @@
       </div>
 
       <div class="section">
-        <h2>История бронирований (ответ главного)</h2>
+        <h2 id="t-hist-heading">История бронирований (ответ главного)</h2>
         <table>
           <thead>
             <tr>
-              <th>Заявка</th>
-              <th>Автомобиль</th>
-              <th>Часы</th>
-              <th>Сумма</th>
-              <th>Оплата</th>
-              <th>Статус</th>
+              <th id="t-th-req">Заявка</th>
+              <th id="t-th-car">Автомобиль</th>
+              <th id="t-th-hours">Часы</th>
+              <th id="t-th-sum">Сумма</th>
+              <th id="t-th-pay">Оплата</th>
+              <th id="t-th-status">Статус</th>
             </tr>
           </thead>
           <tbody id="my-requests"></tbody>
@@ -238,7 +257,275 @@
     const REQ_KEY = "carshare_booking_requests_v1";
     const CLIENT_KEY = "carshare_demo_client_v1";
     const CARDS_KEY = "carshare_demo_cards_v1";
+    const LANG_KEY = "carshare_demo_lang_v1";
     let lastSnapshot = "";
+
+    const I18N = {
+      ru: {
+        title: "Carshare — Клиентский портал",
+        subtitle: "Сначала пройдите регистрацию, затем бронируйте авто и управляйте профилем",
+        unregistered: "Статус: не зарегистрирован",
+        clientBadge: (name, phone) => `Клиент: <b>${name}</b> <span style="color:#94a3b8;">(${phone})</span>`,
+        openHistory: "Открыть историю",
+        tabMain: "Главный (Бронирование)",
+        tabProfile: "Профиль (Карты и история)",
+        regHeading: "1. Регистрация клиента",
+        regNameLbl: "Ваше имя *",
+        regNamePh: "Например: Шайзада Бақтияр",
+        regPhoneLbl: "Телефон / ID *",
+        regPhonePh: "Например: 870587409591",
+        regBtn: "Зарегистрироваться / Сохранить",
+        regSuccess: "Регистрация пройдена! Теперь доступно бронирование и раздел Профиль.",
+        bookHeading: "2. Бронирование автомобиля",
+        lockBanner: "Чтобы забронировать автомобиль, сначала пройдите регистрацию слева (укажите имя и телефон/ID).",
+        bookCarLbl: "Выберите свободный автомобиль *",
+        bookHoursLbl: "Количество часов *",
+        bookPayLbl: "Способ оплаты",
+        cashOption: "Наличные / при получении",
+        cardPrefix: "Карта",
+        payPreview: (total, rate, hours) => `К оплате: ${total} тг (${rate} тг/ч × ${hours} ч)`,
+        noCarsShort: "Нет свободных машин",
+        bookBtn: "Отправить запрос на бронь",
+        needRegErr: "Сначала пройдите регистрацию клиента слева.",
+        noCarsErr: "Нет свободных машин для отправки запроса.",
+        sentMsg: (id, model, total) => `Запрос #${id} на ${model} (${total} тг) отправлен главному.`,
+        availHeading: "Свободные автомобили",
+        thPhoto: "Фото",
+        thModel: "Марка / модель",
+        thPlate: "Госномер",
+        thRate: "Цена / час",
+        rateUnit: "тг/ч",
+        noAvailTable: "Сейчас все свободные машины забронированы. Освободите авто в demo-ui.html.",
+        profHeading: "Данные профиля",
+        profEmpty: "Профиль ещё не создан. Перейдите на вкладку «Главный» и заполните регистрацию.",
+        profName: "Имя",
+        profPhone: "Телефон / ID",
+        logoutBtn: "Выйти / Сменить клиента",
+        cardHeading: "Способ оплаты (добавить карту)",
+        cardNote: "Для демонстрации укажите название/банк и последние 4 цифры карты (реальные данные и CVV не вводятся).",
+        cardLabelLbl: "Название / банк *",
+        cardLabelPh: "Например: Kaspi Gold / Visa",
+        cardLast4Lbl: "Последние 4 цифры карты *",
+        cardLast4Ph: "Например: 4821",
+        addCardBtn: "Добавить карту",
+        cardAdded: (label, last4) => `Карта ${label} •••• ${last4} добавлена.`,
+        noCards: "Сохранённых карт пока нет.",
+        deleteBtn: "Удалить",
+        histHeading: "История бронирований (ответ главного)",
+        thReq: "Заявка",
+        thCar: "Автомобиль",
+        thHours: "Часы",
+        thSum: "Сумма",
+        thPay: "Оплата",
+        thStatus: "Статус",
+        hourUnit: "ч",
+        sumUnit: "тг",
+        payUnknown: "Не указан",
+        histEmpty: "История бронирований пока пуста.",
+        stPending: "Ожидает подтверждения",
+        stApproved: "Бронь подтверждена",
+        stRejected: "Отклонена",
+        bannerApproved: (r) => `Ответ главного: заявка #${r.id} на ${r.carModel} (${r.hours} ч, ${r.totalPrice} тг) ПОДТВЕРЖДЕНА.`,
+        bannerRejected: (r) => `Ответ главного: заявка #${r.id} на ${r.carModel} (${r.hours} ч, ${r.totalPrice} тг) ОТКЛОНЕНА.`
+      },
+      kz: {
+        title: "Carshare — Клиент порталы",
+        subtitle: "Алдымен тіркеліңіз, содан кейін көлік брондап, профильді басқарыңыз",
+        unregistered: "Күйі: тіркелмеген",
+        clientBadge: (name, phone) => `Клиент: <b>${name}</b> <span style="color:#94a3b8;">(${phone})</span>`,
+        openHistory: "Тарихты ашу",
+        tabMain: "Басты бет (Брондау)",
+        tabProfile: "Профиль (Карталар және тарих)",
+        regHeading: "1. Клиентті тіркеу",
+        regNameLbl: "Аты-жөніңіз *",
+        regNamePh: "Мысалы: Шайзада Бақтияр",
+        regPhoneLbl: "Телефон / ID *",
+        regPhonePh: "Мысалы: 870587409591",
+        regBtn: "Тіркелу / Сақтау",
+        regSuccess: "Тіркеу сәтті өтті! Енді брондау және Профиль бөлімі қолжетімді.",
+        bookHeading: "2. Көлікті брондау",
+        lockBanner: "Көлік брондау үшін алдымен сол жақта тіркелуден өтіңіз (аты-жөні мен телефон/ID жазыңыз).",
+        bookCarLbl: "Бос көлікті таңдаңыз *",
+        bookHoursLbl: "Сағат саны *",
+        bookPayLbl: "Төлем тәсілі",
+        cashOption: "Қолма-қол / алған кезде",
+        cardPrefix: "Карта",
+        payPreview: (total, rate, hours) => `Төлемге: ${total} ₸ (${rate} ₸/сағ × ${hours} сағ)`,
+        noCarsShort: "Бос көлік жоқ",
+        bookBtn: "Брондау сұранысын жіберу",
+        needRegErr: "Алдымен сол жақта клиентті тіркеңіз.",
+        noCarsErr: "Сұраныс жіберу үшін бос көлік жоқ.",
+        sentMsg: (id, model, total) => `#${id} сұраныс (${model}, ${total} ₸) басшыға жіберілді.`,
+        availHeading: "Бос көліктер",
+        thPhoto: "Фото",
+        thModel: "Марка / модель",
+        thPlate: "Мемлекеттік нөмір",
+        thRate: "Сағат бағасы",
+        rateUnit: "₸/сағ",
+        noAvailTable: "Қазір барлық бос көлік брондалған. Көлікті demo-ui.html бетінде босатыңыз.",
+        profHeading: "Профиль деректері",
+        profEmpty: "Профиль әлі жасалмаған. «Басты бет» қойындысына өтіп, тіркеліңіз.",
+        profName: "Аты-жөні",
+        profPhone: "Телефон / ID",
+        logoutBtn: "Шығу / Клиентті ауыстыру",
+        cardHeading: "Төлем тәсілі (карта қосу)",
+        cardNote: "Көрсету үшін банк/атауды және картаның соңғы 4 цифрын енгізіңіз (нақты деректер мен CVV енгізілмейді).",
+        cardLabelLbl: "Атауы / банк *",
+        cardLabelPh: "Мысалы: Kaspi Gold / Visa",
+        cardLast4Lbl: "Картаның соңғы 4 цифры *",
+        cardLast4Ph: "Мысалы: 4821",
+        addCardBtn: "Карта қосу",
+        cardAdded: (label, last4) => `${label} •••• ${last4} картасы қосылды.`,
+        noCards: "Сақталған карталар әлі жоқ.",
+        deleteBtn: "Өшіру",
+        histHeading: "Брондау тарихы (басшының жауабы)",
+        thReq: "Өтінім",
+        thCar: "Көлік",
+        thHours: "Сағат",
+        thSum: "Сома",
+        thPay: "Төлем",
+        thStatus: "Күйі",
+        hourUnit: "сағ",
+        sumUnit: "₸",
+        payUnknown: "Көрсетілмеген",
+        histEmpty: "Брондау тарихы әлі бос.",
+        stPending: "Растау күтілуде",
+        stApproved: "Бронь расталды",
+        stRejected: "Қабылданбады",
+        bannerApproved: (r) => `Басшының жауабы: #${r.id} өтінім (${r.carModel}, ${r.hours} сағ, ${r.totalPrice} ₸) РАСТАЛДЫ.`,
+        bannerRejected: (r) => `Басшының жауабы: #${r.id} өтінім (${r.carModel}, ${r.hours} сағ, ${r.totalPrice} ₸) ҚАБЫЛДАНБАДЫ.`
+      },
+      en: {
+        title: "Carshare — Client Portal",
+        subtitle: "Register first, then book a car and manage your profile",
+        unregistered: "Status: not registered",
+        clientBadge: (name, phone) => `Client: <b>${name}</b> <span style="color:#94a3b8;">(${phone})</span>`,
+        openHistory: "Open history",
+        tabMain: "Home (Booking)",
+        tabProfile: "Profile (Cards & history)",
+        regHeading: "1. Client Registration",
+        regNameLbl: "Your name *",
+        regNamePh: "e.g. Shaizada Baktiyar",
+        regPhoneLbl: "Phone / ID *",
+        regPhonePh: "e.g. 870587409591",
+        regBtn: "Register / Save",
+        regSuccess: "Registration complete! Booking and Profile are now unlocked.",
+        bookHeading: "2. Book a Car",
+        lockBanner: "Please register on the left first (enter your name and phone/ID) before booking a car.",
+        bookCarLbl: "Select an available car *",
+        bookHoursLbl: "Hours *",
+        bookPayLbl: "Payment method",
+        cashOption: "Cash / on pickup",
+        cardPrefix: "Card",
+        payPreview: (total, rate, hours) => `Total: ${total} KZT (${rate} KZT/h × ${hours} h)`,
+        noCarsShort: "No available cars",
+        bookBtn: "Send booking request",
+        needRegErr: "Please register as a client on the left first.",
+        noCarsErr: "No available cars to send a booking request.",
+        sentMsg: (id, model, total) => `Request #${id} for ${model} (${total} KZT) sent to admin.`,
+        availHeading: "Available Cars",
+        thPhoto: "Photo",
+        thModel: "Make / Model",
+        thPlate: "Plate",
+        thRate: "Rate / hour",
+        rateUnit: "KZT/h",
+        noAvailTable: "All available cars are currently booked. Release a car in demo-ui.html.",
+        profHeading: "Profile Details",
+        profEmpty: "No profile yet. Go to Home and complete registration.",
+        profName: "Name",
+        profPhone: "Phone / ID",
+        logoutBtn: "Log out / Switch client",
+        cardHeading: "Payment Method (Add Card)",
+        cardNote: "For demo purposes, enter a bank/label and the last 4 digits (no real card numbers or CVV).",
+        cardLabelLbl: "Label / bank *",
+        cardLabelPh: "e.g. Kaspi Gold / Visa",
+        cardLast4Lbl: "Last 4 digits *",
+        cardLast4Ph: "e.g. 4821",
+        addCardBtn: "Add card",
+        cardAdded: (label, last4) => `Card ${label} •••• ${last4} added.`,
+        noCards: "No saved cards yet.",
+        deleteBtn: "Delete",
+        histHeading: "Booking History (Admin Reply)",
+        thReq: "Request",
+        thCar: "Car",
+        thHours: "Hours",
+        thSum: "Total",
+        thPay: "Payment",
+        thStatus: "Status",
+        hourUnit: "h",
+        sumUnit: "KZT",
+        payUnknown: "Not set",
+        histEmpty: "Booking history is empty.",
+        stPending: "Pending approval",
+        stApproved: "Approved",
+        stRejected: "Rejected",
+        bannerApproved: (r) => `Admin reply: request #${r.id} for ${r.carModel} (${r.hours} h, ${r.totalPrice} KZT) APPROVED.`,
+        bannerRejected: (r) => `Admin reply: request #${r.id} for ${r.carModel} (${r.hours} h, ${r.totalPrice} KZT) REJECTED.`
+      }
+    };
+
+    function getLang() {
+      const saved = localStorage.getItem(LANG_KEY);
+      return I18N[saved] ? saved : "ru";
+    }
+
+    function t() {
+      return I18N[getLang()];
+    }
+
+    function setLang(lang) {
+      if (!I18N[lang]) return;
+      localStorage.setItem(LANG_KEY, lang);
+      document.documentElement.lang = lang;
+      ["ru", "kz", "en"].forEach((code) => {
+        document.getElementById("lang-" + code).classList.toggle("active", code === lang);
+      });
+      applyStaticTranslations();
+      refreshAll();
+    }
+
+    function applyStaticTranslations() {
+      const tr = t();
+      document.title = tr.title;
+      document.getElementById("t-title").textContent = tr.title;
+      document.getElementById("t-subtitle").textContent = tr.subtitle;
+      document.getElementById("t-open-history").textContent = tr.openHistory;
+      document.getElementById("tab-btn-main").textContent = tr.tabMain;
+      document.getElementById("tab-btn-profile").textContent = tr.tabProfile;
+      document.getElementById("t-reg-heading").textContent = tr.regHeading;
+      document.getElementById("t-reg-name-lbl").textContent = tr.regNameLbl;
+      document.getElementById("reg-name").placeholder = tr.regNamePh;
+      document.getElementById("t-reg-phone-lbl").textContent = tr.regPhoneLbl;
+      document.getElementById("reg-phone").placeholder = tr.regPhonePh;
+      document.getElementById("t-reg-btn").textContent = tr.regBtn;
+      document.getElementById("t-book-heading").textContent = tr.bookHeading;
+      document.getElementById("booking-lock").textContent = tr.lockBanner;
+      document.getElementById("t-book-car-lbl").textContent = tr.bookCarLbl;
+      document.getElementById("t-book-hours-lbl").textContent = tr.bookHoursLbl;
+      document.getElementById("t-book-pay-lbl").textContent = tr.bookPayLbl;
+      document.getElementById("book-submit-btn").textContent = tr.bookBtn;
+      document.getElementById("t-avail-heading").textContent = tr.availHeading;
+      document.getElementById("t-th-photo").textContent = tr.thPhoto;
+      document.getElementById("t-th-model").textContent = tr.thModel;
+      document.getElementById("t-th-plate").textContent = tr.thPlate;
+      document.getElementById("t-th-rate").textContent = tr.thRate;
+      document.getElementById("t-prof-heading").textContent = tr.profHeading;
+      document.getElementById("t-logout-btn").textContent = tr.logoutBtn;
+      document.getElementById("t-card-heading").textContent = tr.cardHeading;
+      document.getElementById("t-card-note").textContent = tr.cardNote;
+      document.getElementById("t-card-label-lbl").textContent = tr.cardLabelLbl;
+      document.getElementById("card-label").placeholder = tr.cardLabelPh;
+      document.getElementById("t-card-last4-lbl").textContent = tr.cardLast4Lbl;
+      document.getElementById("card-last4").placeholder = tr.cardLast4Ph;
+      document.getElementById("card-submit-btn").textContent = tr.addCardBtn;
+      document.getElementById("t-hist-heading").textContent = tr.histHeading;
+      document.getElementById("t-th-req").textContent = tr.thReq;
+      document.getElementById("t-th-car").textContent = tr.thCar;
+      document.getElementById("t-th-hours").textContent = tr.thHours;
+      document.getElementById("t-th-sum").textContent = tr.thSum;
+      document.getElementById("t-th-pay").textContent = tr.thPay;
+      document.getElementById("t-th-status").textContent = tr.thStatus;
+    }
 
     function makePlaceholderPhoto(label) {
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="100" viewBox="0 0 160 100"><rect width="160" height="100" rx="10" fill="#1e293b"/><text x="80" y="55" fill="#94a3b8" font-family="Arial, sans-serif" font-size="14" text-anchor="middle">${label}</text></svg>`;
@@ -282,6 +569,7 @@
     }
 
     function renderReplyBanner() {
+      const tr = t();
       const banner = document.getElementById("reply-banner");
       const textEl = document.getElementById("reply-text");
       const client = loadClient();
@@ -293,10 +581,10 @@
 
       if (decided.status === "approved") {
         banner.classList.add("show", "approved");
-        textEl.textContent = `Ответ главного: заявка #${decided.id} на ${decided.carModel} (${decided.hours} ч, ${decided.totalPrice} тг) ПОДТВЕРЖДЕНА.`;
+        textEl.textContent = tr.bannerApproved(decided);
       } else {
         banner.classList.add("show", "rejected");
-        textEl.textContent = `Ответ главного: заявка #${decided.id} на ${decided.carModel} (${decided.hours} ч, ${decided.totalPrice} тг) ОТКЛОНЕНА.`;
+        textEl.textContent = tr.bannerRejected(decided);
       }
     }
 
@@ -310,12 +598,13 @@
 
     function registerClient(event) {
       event.preventDefault();
+      const tr = t();
       const name = document.getElementById("reg-name").value.trim();
       const phone = document.getElementById("reg-phone").value.trim();
       if (!name || !phone) return;
       localStorage.setItem(CLIENT_KEY, JSON.stringify({ name, phone }));
       document.getElementById("reg-msg").className = "msg";
-      document.getElementById("reg-msg").textContent = "Регистрация пройдена! Теперь доступно бронирование и раздел Профиль.";
+      document.getElementById("reg-msg").textContent = tr.regSuccess;
       refreshAll();
     }
 
@@ -327,6 +616,7 @@
     }
 
     function renderClient() {
+      const tr = t();
       const c = loadClient();
       const avail = loadCars().filter((car) => car.status === "available");
       const header = document.getElementById("header-client");
@@ -336,16 +626,16 @@
       const cardBtn = document.getElementById("card-submit-btn");
 
       if (!c) {
-        header.textContent = "Статус: не зарегистрирован";
-        summary.textContent = "Профиль ещё не создан. Перейдите на вкладку «Главный» и заполните регистрацию.";
+        header.textContent = tr.unregistered;
+        summary.textContent = tr.profEmpty;
         lockBanner.style.display = "block";
         bookBtn.disabled = true;
         cardBtn.disabled = true;
         return;
       }
 
-      header.innerHTML = `Клиент: <b>${c.name}</b> <span style="color:#94a3b8;">(${c.phone})</span>`;
-      summary.innerHTML = `<div><b>Имя:</b> ${c.name}</div><div><b>Телефон / ID:</b> ${c.phone}</div>`;
+      header.innerHTML = tr.clientBadge(c.name, c.phone);
+      summary.innerHTML = `<div><b>${tr.profName}:</b> ${c.name}</div><div><b>${tr.profPhone}:</b> ${c.phone}</div>`;
       if (document.activeElement !== document.getElementById("reg-name")) {
         document.getElementById("reg-name").value = c.name;
       }
@@ -359,6 +649,7 @@
 
     function addCard(event) {
       event.preventDefault();
+      const tr = t();
       const client = loadClient();
       if (!client) return;
       const label = document.getElementById("card-label").value.trim();
@@ -369,7 +660,7 @@
       saveCards(cards);
       document.getElementById("card-form").reset();
       document.getElementById("card-msg").className = "msg";
-      document.getElementById("card-msg").textContent = `Карта ${label} •••• ${last4} добавлена.`;
+      document.getElementById("card-msg").textContent = tr.cardAdded(label, last4);
       renderCards();
       renderPaymentSelect();
     }
@@ -382,13 +673,14 @@
     }
 
     function renderCards() {
+      const tr = t();
       const client = loadClient();
       const box = document.getElementById("cards-list");
       box.innerHTML = "";
       if (!client) return;
       const myCards = loadCards().filter((c) => c.ownerPhone === client.phone);
       if (myCards.length === 0) {
-        box.innerHTML = `<div style="color:#94a3b8;font-size:13px;">Сохранённых карт пока нет.</div>`;
+        box.innerHTML = `<div style="color:#94a3b8;font-size:13px;">${tr.noCards}</div>`;
         return;
       }
       myCards.forEach((c) => {
@@ -396,57 +688,60 @@
         div.className = "pay-card";
         div.innerHTML = `
           <div><b>${c.label}</b> •••• <code>${c.last4}</code></div>
-          <button class="danger-btn" onclick="removeCard(${c.id})">Удалить</button>
+          <button class="danger-btn" onclick="removeCard(${c.id})">${tr.deleteBtn}</button>
         `;
         box.appendChild(div);
       });
     }
 
     function renderPaymentSelect() {
+      const tr = t();
       const client = loadClient();
       const sel = document.getElementById("book-pay");
       const prev = sel.value;
-      sel.innerHTML = `<option value="Наличные / при получении">Наличные / при получении</option>`;
+      sel.innerHTML = `<option value="${tr.cashOption}">${tr.cashOption}</option>`;
       if (client) {
         const myCards = loadCards().filter((c) => c.ownerPhone === client.phone);
         myCards.forEach((c) => {
+          const val = `${c.label} •••• ${c.last4}`;
           const opt = document.createElement("option");
-          opt.value = `${c.label} •••• ${c.last4}`;
-          opt.textContent = `Карта: ${c.label} •••• ${c.last4}`;
+          opt.value = val;
+          opt.textContent = `${tr.cardPrefix}: ${val}`;
           sel.appendChild(opt);
         });
       }
-      if (prev) sel.value = prev;
+      if (prev && [...sel.options].some((o) => o.value === prev)) sel.value = prev;
     }
 
     function updatePrice() {
+      const tr = t();
       const cars = loadCars().filter((c) => c.status === "available");
       const selId = Number(document.getElementById("book-car").value);
       const hours = Math.max(1, Number(document.getElementById("book-hours").value) || 1);
       const car = cars.find((c) => c.id === selId) || cars[0];
-      const total = car ? car.rate * hours : 0;
       document.getElementById("price-preview").textContent = car
-        ? `К оплате: ${total} тг (${car.rate} тг/ч × ${hours} ч)`
-        : "Нет свободных машин";
+        ? tr.payPreview(car.rate * hours, car.rate, hours)
+        : tr.noCarsShort;
     }
 
     function sendBookingRequest(event) {
       event.preventDefault();
+      const tr = t();
       const msgEl = document.getElementById("book-msg");
       const client = loadClient();
       if (!client) {
         msgEl.className = "msg err-msg";
-        msgEl.textContent = "Сначала пройдите регистрацию клиента слева.";
+        msgEl.textContent = tr.needRegErr;
         return;
       }
       const cars = loadCars().filter((c) => c.status === "available");
       const carId = Number(document.getElementById("book-car").value);
       const hours = Math.max(1, Number(document.getElementById("book-hours").value) || 1);
-      const paymentMethod = document.getElementById("book-pay").value || "Наличные / при получении";
+      const paymentMethod = document.getElementById("book-pay").value || tr.cashOption;
       const car = cars.find((c) => c.id === carId);
       if (!car) {
         msgEl.className = "msg err-msg";
-        msgEl.textContent = "Нет свободных машин для отправки запроса.";
+        msgEl.textContent = tr.noCarsErr;
         return;
       }
       const reqs = loadRequests();
@@ -466,10 +761,11 @@
       saveRequests(reqs);
       renderMyRequests();
       msgEl.className = "msg";
-      msgEl.textContent = `Запрос #${nextId} на ${car.model} (${car.rate * hours} тг) отправлен главному.`;
+      msgEl.textContent = tr.sentMsg(nextId, car.model, car.rate * hours);
     }
 
     function renderAvailableCars() {
+      const tr = t();
       const avail = loadCars().filter((c) => c.status === "available");
       const select = document.getElementById("book-car");
       const prev = select.value;
@@ -477,7 +773,7 @@
       avail.forEach((c) => {
         const opt = document.createElement("option");
         opt.value = c.id;
-        opt.textContent = `${c.model} (${c.plate}) — ${c.rate} тг/ч`;
+        opt.textContent = `${c.model} (${c.plate}) — ${c.rate} ${tr.rateUnit}`;
         select.appendChild(opt);
       });
       if (prev && avail.some((c) => String(c.id) === String(prev))) select.value = prev;
@@ -485,49 +781,50 @@
       const tbody = document.getElementById("avail-cars");
       tbody.innerHTML = "";
       if (avail.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="4" style="color:#94a3b8;">Сейчас все свободные машины забронированы. Освободите авто в demo-ui.html.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="4" style="color:#94a3b8;">${tr.noAvailTable}</td></tr>`;
         updatePrice();
         return;
       }
       avail.forEach((c) => {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
+        const trRow = document.createElement("tr");
+        trRow.innerHTML = `
           <td><img class="car-thumb" src="${c.photo || makePlaceholderPhoto(c.model)}" alt="${c.model}" /></td>
           <td><b>${c.model}</b></td>
           <td><code>${c.plate}</code></td>
-          <td>${c.rate} тг/ч</td>
+          <td>${c.rate} ${tr.rateUnit}</td>
         `;
-        tbody.appendChild(tr);
+        tbody.appendChild(trRow);
       });
       updatePrice();
     }
 
     function renderMyRequests() {
+      const tr = t();
       const client = loadClient();
       const reqs = loadRequests().filter((r) => !client || r.clientPhone === client.phone);
       const tbody = document.getElementById("my-requests");
       tbody.innerHTML = "";
       if (reqs.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" style="color:#94a3b8;">История бронирований пока пуста.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" style="color:#94a3b8;">${tr.histEmpty}</td></tr>`;
         return;
       }
       reqs.slice().reverse().forEach((r) => {
         const map = {
-          pending: ["pending", "Ожидает подтверждения"],
-          approved: ["approved", "Бронь подтверждена"],
-          rejected: ["rejected", "Отклонена"]
+          pending: ["pending", tr.stPending],
+          approved: ["approved", tr.stApproved],
+          rejected: ["rejected", tr.stRejected]
         };
         const [cls, txt] = map[r.status] || ["pending", r.status];
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
+        const trRow = document.createElement("tr");
+        trRow.innerHTML = `
           <td>#${r.id}</td>
           <td>${r.carModel} (<code>${r.carPlate}</code>)</td>
-          <td>${r.hours} ч</td>
-          <td><b>${r.totalPrice} тг</b></td>
-          <td>${r.paymentMethod || "Не указан"}</td>
+          <td>${r.hours} ${tr.hourUnit}</td>
+          <td><b>${r.totalPrice} ${tr.sumUnit}</b></td>
+          <td>${r.paymentMethod || tr.payUnknown}</td>
           <td><span class="badge ${cls}">${txt}</span></td>
         `;
-        tbody.appendChild(tr);
+        tbody.appendChild(trRow);
       });
     }
 
@@ -551,7 +848,7 @@
     window.addEventListener("storage", refreshAll);
     setInterval(pollStorage, 1500);
     lastSnapshot = (localStorage.getItem(CARS_KEY) || "") + "|" + (localStorage.getItem(REQ_KEY) || "");
-    refreshAll();
+    setLang(getLang());
   </script>
 </body>
 </html>
